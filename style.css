@@ -314,4 +314,49 @@ body.dark-theme .status-bar { color: #ffffff; }
 }
 body.dark-theme .status-bar { color: #ffffff !important; }
 .control-center { z-index: 86 !important; }
+html, body {
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+  position: fixed !important;
+  inset: 0 !important;
+}
 
+* {
+  touch-action: none;
+}
+
+/* Увеличенная зона жестов снизу (56px), чтобы не цеплять системный свайп самого телефона */
+.gesture-zone {
+  height: 56px !important;
+  padding-bottom: 12px !important;
+  z-index: 90 !important;
+}
+
+/* Жёстко уменьшаем корпус на мобильных экранах с сохранением пропорций */
+@media (max-width: 600px) {
+  .phone-frame {
+    width: 300px !important;
+    height: 650px !important;
+    border-width: 6px !important;
+    border-radius: 24px !important;
+  }
+  .desktop-page {
+    grid-auto-rows: 74px !important;
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+  .tile-box, .folder-box {
+    width: 50px !important;
+    height: 50px !important;
+  }
+  .dock {
+    bottom: 22px !important;
+    height: 68px !important;
+  }
+  .page-dots {
+    bottom: 98px !important;
+  }
+}

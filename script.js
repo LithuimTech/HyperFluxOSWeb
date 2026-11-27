@@ -491,20 +491,6 @@ const updTime = () => {
     const r = new FileReader(); r.onload = (ev) => wall.style.backgroundImage = `url(${ev.target.result})`; r.readAsDataURL(f);
   };
 
-  let sy = 0, drag = false;
-  gestZone.addEventListener('pointerdown', (e) => { sy = e.clientY; drag = true; gestZone.setPointerCapture(e.pointerId); if (activeWin) activeWin.el.style.transition = 'none'; });
-  gestZone.addEventListener('pointermove', (e) => {
-    if (!drag || !activeWin) return;
-    const dy = sy - e.clientY;
-    if (dy > 0) { activeWin.el.style.transform = `translateY(${-dy * 0.4}px) scale(${Math.max(0.65, 1 - dy / 600)})`; activeWin.el.style.borderRadius = '44px'; }
-  });
-  gestZone.addEventListener('pointerup', (e) => {
-    if (!drag) return; drag = false;
-    const dy = sy - e.clientY;
-    if (activeWin) { activeWin.el.style.transition = ''; (dy > 35 || Math.abs(dy) < 6) ? closeWin() : activeWin.el.style.transform = 'scale(1)'; }
-    else foldOv.classList.remove('active');
-  });
-
   $('navHome').onclick = $('navBack').onclick = () => { closeWin(); foldOv.classList.remove('active'); };
   foldOv.onclick = (e) => { if (e.target === foldOv) foldOv.classList.remove('active'); };
   phone.classList.add('is-locked');
@@ -514,6 +500,54 @@ const updTime = () => {
     clockBox.classList.add('unlocked');
     phone.classList.remove('is-locked');
   };
+  let sy = 0, drag = false;
+  const onGestStart = (y) => {
+    sy = y;
+    drag = true;
+    if (activeWin) activeWin.el.style.transition = 'none';
+  };
+  const onGestMove = (y) => {
+    if (!drag || !activeWin) return;
+    const dy = sy - y;
+    if (dy > 0) {
+      activeWin.el.style.transform = `translateY(${-dy * 0.45}px) scale(${Math.max(0.65, 1 - dy / 500)})`;
+      activeWin.el.style.borderRadius = '30px';
+    }
+  };
+  const onGestEnd = (y) => {
+    if (!drag) return;
+    drag = false;
+    const dy = sy - y;
+    if (activeWin) {
+      activeWin.el.style.transition = '';
+      if (dy > 20 || Math.abs(dy) < 6) closeWin();
+      else activeWin.el.style.transform = 'scale(1)';
+    } else {
+      foldOv.classList.remove('active');
+    }
+  };
+
+  // Для телефона (сенсорный экран)
+  gestZone.addEventListener('touchstart', (e) => { e.preventDefault(); onGestStart(e.touches.clientY); }, { passive: false });
+  gestZone.addEventListener('touchmove', (e) => { e.preventDefault(); onGestMove(e.touches.clientY); }, { passive: false });
+  gestZone.addEventListener('touchend', (e) => { e.preventDefault(); onGestEnd(e.changedTouches.clientY); }, { passive: false });
+
+  // Для ПК (строго при нажатой ЛКМ e.buttons === 1)
+  gestZone.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    gestZone.setPointerCapture(e.pointerId);
+    onGestStart(e.clientY);
+  });
+  gestZone.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !drag) return;
+    if (e.buttons !== 1) return onGestEnd(e.clientY);
+    onGestMove(e.clientY);
+  });
+  gestZone.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    onGestEnd(e.clientY);
+  });
+  gestZone.addEventListener('pointercancel', () => { drag = false; });
 
   let pT = null, pL = false;
   $('hwPowerBtn').addEventListener('pointerdown', () => {
