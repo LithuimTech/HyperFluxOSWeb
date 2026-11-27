@@ -1,0 +1,317 @@
+:root {
+  --anim-speed: 1;
+  --icon-radius: 18%;
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --bg-win: #ffffff;
+  --text-win: #18181b;
+  --card-win: #f4f4f5;
+}
+
+
+body.dark-theme {
+  --bg-win: #121215;
+  --text-win: #f4f4f5;
+  --card-win: #1e1e24;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: #09090b; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #fff; }
+
+.device-wrapper { position: relative; display: flex; align-items: center; }
+
+.hw-power-btn {
+  width: 6px; height: 64px; background: #3f3f46; border: none; border-radius: 0 4px 4px 0;
+  cursor: pointer; transition: background 0.2s, transform 0.1s; margin-left: -2px;
+}
+.hw-power-btn:hover { background: #52525b; }
+.hw-power-btn:active { transform: scaleX(0.7); }
+
+.phone-frame {
+  width: 375px; height: 812px; border-radius: 30px; border: 10px solid #27272a;
+  position: relative; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.85); background: #000;
+}
+
+.wallpaper {
+  position: absolute; inset: 0;
+  background: linear-gradient(125deg, #f8fafc 0%, #f8fafc 46%, #ef4444 46.2%, #ef4444 50%, #f8fafc 50.2%, #f8fafc 53%, #dc2626 53.2%, #dc2626 55.5%, #e2e8f0 55.7%, #e2e8f0 100%);
+  background-size: cover; background-position: center;
+  transition: transform calc(0.42s * var(--anim-speed)) var(--spring), filter 0.3s;
+}
+
+.wallpaper.scaled { transform: scale(1.08); filter: brightness(0.8); }
+
+.brightness-overlay { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 90; }
+
+.status-bar {
+  height: 44px; padding: 0 24px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600; position: relative; z-index: 50; transition: color 0.25s;
+}
+.status-bar.dark-text { color: #18181b; }
+.status-icons { display: flex; align-items: center; gap: 6px; }
+.camera-cutout { width: 14px; height: 14px; background: #000; border-radius: 50%; position: absolute; left: 50%; transform: translateX(-50%); }
+
+.desktop {
+  position: relative; z-index: 10; padding: 18px; height: calc(100% - 140px);
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 86px; gap: 12px;
+  transition: transform calc(0.45s * var(--anim-speed)) var(--spring), opacity calc(0.3s * var(--anim-speed));
+}
+.desktop.scaled-back { transform: scale(0.9); opacity: 0.65; }
+
+.app-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; position: relative; }
+.app-tile.size-2x1 { grid-column: span 2; }
+.app-tile.size-1x2 { grid-row: span 2; }
+.app-tile.size-2x2 { grid-column: span 2; grid-row: span 2; }
+.app-tile.hidden-tile { opacity: 0 !important; }
+
+.tile-box {
+  width: 60px; height: 60px; border-radius: var(--icon-radius); display: flex; justify-content: center; align-items: center;
+  color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.28); transition: transform 0.18s ease, border-radius 0.3s ease;
+}
+.size-2x1 .tile-box { width: 144px; height: 60px; border-radius: 22px; }
+.size-1x2 .tile-box { width: 60px; height: 156px; border-radius: 22px; }
+.size-2x2 .tile-box { width: 144px; height: 156px; border-radius: 28px; }
+.app-tile:active .tile-box { transform: scale(0.88); }
+
+.tile-label { font-size: 11px; text-shadow: 0 1px 3px rgba(0,0,0,0.7); text-align: center; }
+
+.folder-box {
+  width: 60px; height: 60px; border-radius: var(--icon-radius); background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(12px); padding: 8px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
+}
+.mini-app { border-radius: 26%; display: flex; justify-content: center; align-items: center; color: #fff; }
+
+.dock {
+  position: absolute; bottom: 28px; left: 16px; right: 16px; height: 82px; z-index: 12;
+  background: rgba(255,255,255,0.2); backdrop-filter: blur(16px); border-radius: 30px;
+  display: flex; justify-content: space-around; align-items: center; padding: 0 8px;
+  transition: transform calc(0.45s * var(--anim-speed)) var(--spring);
+}
+.dock.scaled-back { transform: scale(0.92); }
+
+/* Слой независимых окон */
+.windows-layer { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+
+.win-instance {
+  position: absolute; background: var(--bg-win); color: var(--text-win); overflow: hidden;
+  display: flex; flex-direction: column; pointer-events: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  transition: top calc(0.46s * var(--anim-speed)) var(--spring),
+              left calc(0.46s * var(--anim-speed)) var(--spring),
+              width calc(0.46s * var(--anim-speed)) var(--spring),
+              height calc(0.46s * var(--anim-speed)) var(--spring),
+              border-radius calc(0.46s * var(--anim-speed)) var(--spring),
+              transform calc(0.35s * var(--anim-speed)) var(--spring);
+}
+
+.win-morph-cover {
+  position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; color: #fff;
+  z-index: 5; pointer-events: none; transition: opacity calc(0.24s * var(--anim-speed)) ease;
+}
+
+.win-header { padding: 52px 20px 14px; font-size: calc(22px * var(--font-scale)); font-weight: 700; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(128,128,128,0.15); }
+.win-back { background: none; border: none; color: inherit; cursor: pointer; display: flex; align-items: center; padding: 4px; }
+.win-body { padding: 16px 20px; flex: 1; overflow-y: auto; font-size: calc(14px * var(--font-scale)); }
+
+/* Настройки */
+.set-list { display: flex; flex-direction: column; gap: 10px; }
+.set-item {
+  background: var(--card-win); padding: 14px 16px; border-radius: 18px; display: flex; align-items: center;
+  justify-content: space-between; cursor: pointer; transition: transform 0.15s;
+}
+.set-item:active { transform: scale(0.97); }
+.set-item-left { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.set-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: #fff; }
+.set-card { background: var(--card-win); padding: 16px; border-radius: 18px; margin-bottom: 12px; }
+.set-label { font-weight: 600; margin-bottom: 10px; display: block; opacity: 0.85; }
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  flex: 1; padding: 9px 8px; border: none; border-radius: 12px; background: rgba(128,128,128,0.18);
+  color: inherit; font-weight: 600; font-size: 12px; cursor: pointer; min-width: 70px;
+}
+.chip.active { background: #2563eb; color: #fff; }
+input[type="range"] { width: 100%; accent-color: #2563eb; }
+
+/* Папка и меню плиток */
+.folder-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.38); backdrop-filter: blur(18px); z-index: 25;
+  display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.28s;
+}
+.folder-overlay.active { opacity: 1; pointer-events: auto; }
+.folder-modal { width: 290px; background: rgba(255,255,255,0.22); border-radius: 34px; padding: 22px; transform: scale(0.8); transition: transform 0.35s var(--spring); }
+.folder-overlay.active .folder-modal { transform: scale(1); }
+.folder-title { text-align: center; font-weight: 700; margin-bottom: 18px; font-size: 17px; }
+.folder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.tile-menu {
+  position: absolute; z-index: 70; background: rgba(30,30,36,0.92); backdrop-filter: blur(16px);
+  padding: 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);
+  display: none; flex-direction: column; gap: 8px; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+}
+.tile-menu.show { display: flex; }
+.tile-menu-title { font-size: 11px; color: #a1a1aa; text-align: center; }
+.tile-sizes { display: flex; gap: 6px; }
+.tile-sizes button { background: #3f3f46; border: none; color: #fff; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tile-sizes button:hover { background: #2563eb; }
+
+/* Экран блокировки, AOD, Выключение */
+.lock-screen {
+  position: absolute; inset: 0; z-index: 45; background: rgba(0,0,0,0.18); backdrop-filter: blur(4px);
+  display: flex; flex-direction: column; justify-content: space-between; padding: 70px 28px 54px;
+  transition: transform 0.45s var(--spring), opacity 0.35s;
+}
+.lock-screen.unlocked { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+.lock-clock-box { display: flex; flex-direction: column; transition: all 0.3s; }
+.lock-time { font-size: 68px; font-weight: 700; line-height: 1; letter-spacing: -2px; text-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+.lock-date { font-size: 15px; margin-top: 8px; opacity: 0.9; font-weight: 500; }
+.fp-zone {
+  align-self: center; width: 68px; height: 68px; border-radius: 50%; background: rgba(255,255,255,0.16);
+  backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.3); transition: transform 0.2s, background 0.2s;
+}
+.fp-zone:active { transform: scale(0.9); background: rgba(59,130,246,0.5); }
+
+.aod-screen {
+  position: absolute; inset: 0; z-index: 80; background: #000; display: flex; flex-direction: column;
+  align-items: center; justify-content: space-between; padding: 110px 20px 64px;
+  opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+}
+.aod-screen.active { opacity: 1; pointer-events: auto; }
+.aod-clock { font-size: 64px; font-weight: 300; color: #e4e4e7; letter-spacing: 2px; }
+.aod-date { font-size: 13px; color: #71717a; letter-spacing: 2px; margin-top: -120px; }
+.aod-fp { color: #52525b; }
+
+.power-menu {
+  position: absolute; inset: 0; z-index: 85; background: rgba(0,0,0,0.75); backdrop-filter: blur(20px);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.power-menu.active { opacity: 1; pointer-events: auto; }
+.power-action {
+width: 150px; padding: 18px; border-radius: 26px; border: none; background: rgba(255,255,255,0.14);
+color: #fff; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;
+}
+.power-action.danger { background: rgba(239,68,68,0.28); color: #fca5a5; }
+.power-cancel { background: none; border: none; color: #a1a1aa; font-size: 14px; margin-top: 10px; cursor: pointer; }
+.off-screen {
+position: absolute; inset: 0; z-index: 95; background: #000; display: flex; justify-content: center; align-items: center;
+opacity: 0; pointer-events: none; transition: opacity 0.4s;
+}
+.off-screen.active { opacity: 1; pointer-events: auto; }
+.boot-logo { font-size: 28px; font-weight: 700; letter-spacing: 2px; opacity: 0; transition: opacity 0.8s; }
+/* Навигация */
+.gesture-zone { position: absolute; bottom: 0; left: 0; right: 0; height: 28px; z-index: 60; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; cursor: grab; }
+.gesture-pill { width: 130px; height: 5px; background: rgba(255,255,255,0.85); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.4); transition: background 0.25s, transform 0.2s; }
+.nav-buttons { position: absolute; bottom: 0; left: 0; right: 0; height: 38px; z-index: 60; display: none; justify-content: space-around; align-items: center; background: rgba(0,0,0,0.2); backdrop-filter: blur(10px); }
+.nav-buttons button { background: none; border: none; color: #fff; cursor: pointer; padding: 4px 18px; display: flex; }
+/* 1. Скрываем иконки и док-бар, пока телефон заблокирован (как в Flux Themes) */
+.phone-frame.is-locked .desktop,
+.phone-frame.is-locked .dock {
+  opacity: 0 !important;
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+/* 2. Общий контейнер часов, плавно перетекающий в AOD */
+.lock-clock-box {
+  position: absolute;
+  top: 74px;
+  left: 28px;
+  right: 28px;
+  z-index: 82; /* Выше чёрного слоя AOD (z-index: 80) */
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  transition: transform 0.65s var(--spring), opacity 0.45s ease, color 0.5s ease;
+}
+
+.lock-clock-box.unlocked {
+  transform: translateY(-140px);
+  opacity: 0;
+}
+
+/* Состояние часов в режиме AOD: плавно спускаются вниз и уменьшаются */
+.lock-clock-box.in-aod {
+  transform: translateY(85px) scale(0.82);
+  color: #e4e4e7;
+}
+.lock-clock-box.in-aod .lock-date {
+  color: #71717a;
+}
+
+.aod-screen {
+  justify-content: flex-end;
+  padding-bottom: 64px;
+}
+.win-instance.closing { pointer-events: none !important; }
+/* 2 страницы рабочего стола */
+.desktop-viewport {
+  position: relative; z-index: 10; height: calc(100% - 155px); overflow: hidden;
+  transition: transform calc(0.42s * var(--anim-speed)) var(--spring), opacity 0.35s;
+}
+.desktop-viewport.scaled-back { transform: scale(0.9); opacity: 0.65; }
+.phone-frame.is-locked .desktop-viewport,
+.phone-frame.is-locked .page-dots { opacity: 0 !important; transform: scale(1.12); pointer-events: none; }
+
+.desktop-track {
+  display: flex; width: 200%; height: 100%;
+  transition: transform 0.4s var(--spring);
+}
+.desktop-page {
+  width: 50%; height: 100%; padding: 18px;
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 86px; gap: 12px;
+}
+
+.page-dots {
+  position: absolute; bottom: 120px; left: 0; right: 0; z-index: 12;
+  display: flex; justify-content: center; gap: 6px;
+}
+.page-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4); transition: 0.25s; }
+.page-dot.active { width: 16px; border-radius: 4px; background: #fff; }
+
+/* Подсветка при наведении иконки на иконку (создание папки) */
+.app-tile.drop-hover .tile-box,
+.app-tile.drop-hover .folder-box {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px #3b82f6, 0 10px 25px rgba(0,0,0,0.4);
+}
+
+/* Шторка (Центр управления) */
+.control-center {
+  position: absolute; inset: 0; z-index: 55; background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(22px); opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.control-center.open { opacity: 1; pointer-events: auto; }
+.cc-panel {
+  padding: 54px 18px 20px; display: flex; flex-direction: column; gap: 14px;
+  transform: translateY(-40px); transition: transform 0.4s var(--spring);
+}
+.control-center.open .cc-panel { transform: translateY(0); }
+.cc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cc-tile {
+  background: rgba(255,255,255,0.16); border: none; border-radius: 18px; padding: 14px;
+  color: #fff; text-align: left; display: flex; flex-direction: column; gap: 2px; cursor: pointer; transition: 0.2s;
+}
+.cc-tile span { font-weight: 700; font-size: 14px; }
+.cc-tile small { font-size: 11px; opacity: 0.75; }
+.cc-tile.active { background: #2563eb; }
+.cc-slider-box { background: rgba(255,255,255,0.16); padding: 14px; border-radius: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; }
+.cc-notifs { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.cc-notif { background: rgba(255,255,255,0.14); padding: 12px 14px; border-radius: 16px; font-size: 12px; }
+.cc-notif p { opacity: 0.8; margin-top: 2px; }
+.cc-handle { width: 44px; height: 5px; background: rgba(255,255,255,0.6); border-radius: 4px; align-self: center; margin-top: 10px; cursor: pointer; }
+/* Контрастный статус-бар на белых обоях и приоритет кликов для открытия шторки */
+.status-bar {
+  color: #18181b;
+  z-index: 65 !important;
+  cursor: pointer;
+}
+body.dark-theme .status-bar { color: #ffffff; }
+.phone-frame.is-locked .status-bar { color: #18181b; }
+.status-bar {
+  color: #18181b !important;
+  z-index: 84 !important;
+  cursor: pointer;
+}
+body.dark-theme .status-bar { color: #ffffff !important; }
+.control-center { z-index: 86 !important; }
+

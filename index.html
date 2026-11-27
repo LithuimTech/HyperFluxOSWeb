@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HyperFluxOS Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="device-wrapper">
+    <div class="phone-frame" id="phone">
+      <div class="wallpaper" id="wallpaper"></div>
+      <div class="brightness-overlay" id="brightnessOverlay"></div>
+
+      <!-- Статус-бар -->
+      <div class="status-bar" id="statusBar">
+        <span id="statusClock">12:00</span>
+        <div class="camera-cutout"></div>
+        <div class="status-icons">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3C7.79 3 3.7 4.41.38 7L12 21.5 23.62 7C20.3 4.41 16.21 3 12 3z"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17 4h-3V2h-4v2H7v18h10V4z"/></svg>
+        </div>
+      </div>
+
+      <!-- Шторка (Центр управления) -->
+      <div class="control-center" id="controlCenter">
+        <div class="cc-panel" id="ccPanel">
+          <div class="cc-grid">
+            <button class="cc-tile active" data-tg="wifi"><span>Wi-Fi</span><small>5G Home</small></button>
+            <button class="cc-tile active" data-tg="bt"><span>Bluetooth</span><small>Вкл.</small></button>
+            <button class="cc-tile" data-tg="air"><span>Полёт</span><small>Выкл.</small></button>
+            <button class="cc-tile" data-tg="torch"><span>Фонарик</span><small>Выкл.</small></button>
+          </div>
+          <div class="cc-slider-box">
+            <span>Яркость</span>
+            <input type="range" min="0" max="75" value="0" id="ccBright">
+          </div>
+          <div class="cc-notifs">
+            <div class="cc-notif"><strong>HyperFluxOS 1</strong><p>Игровой режим активирован</p></div>
+            <div class="cc-notif"><strong>Погода</strong><p>Славянск-на-Кубани: +5°, Дождь</p></div>
+          </div>
+          <div class="cc-handle" id="ccCloseHandle"></div>
+        </div>
+      </div>
+
+      <!-- Рабочий стол на 2 страницы -->
+      <div class="desktop-viewport" id="desktopViewport">
+        <div class="desktop-track" id="desktopTrack"></div>
+      </div>
+      <div class="page-dots" id="pageDots"></div>
+
+      <!-- Док-бар -->
+      <div class="dock" id="dock"></div>
+
+      <!-- Слой для независимых параллельных окон -->
+      <div class="windows-layer" id="windowsLayer"></div>
+
+      <!-- Оверлей папки -->
+      <div class="folder-overlay" id="folderOverlay">
+        <div class="folder-modal" id="folderModal">
+          <div class="folder-title" id="folderTitle">Папка</div>
+          <div class="folder-grid" id="folderGrid"></div>
+        </div>
+      </div>
+
+      <!-- Контекстное меню формы плитки (по зажатию) -->
+      <div class="tile-menu" id="tileMenu">
+        <div class="tile-menu-title">Размер плитки</div>
+        <div class="tile-sizes">
+          <button data-size="1x1">1×1</button>
+          <button data-size="2x1">2×1</button>
+          <button data-size="1x2">1×2</button>
+          <button data-size="2x2">2×2</button>
+        </div>
+      </div>
+
+            <!-- Общие часы (живут поверх экрана блокировки и AOD) -->
+      <div class="lock-clock-box" id="lockClockBox">
+      <div class="lock-time" id="lockTime"><span id="lockH">12</span>:<span id="lockM">00</span></div>
+        <div class="lock-date" id="lockDate">Пятница, 27 ноября</div>
+      </div>
+
+      <!-- Экран блокировки -->
+      <div class="lock-screen" id="lockScreen">
+        <div></div>
+        <div class="fp-zone" id="fpUnlock" title="Нажмите для разблокировки">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Always-On Display (AOD) -->
+      <div class="aod-screen" id="aodScreen">
+        <div class="aod-fp">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Меню питания -->
+      <div class="power-menu" id="powerMenu">
+        <button class="power-action" id="btnReboot">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          <span>Перезагрузка</span>
+        </button>
+        <button class="power-action danger" id="btnPowerOff">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 11-12.73 0M12 2v10"/></svg>
+          <span>Выключение</span>
+        </button>
+        <button class="power-cancel" id="btnPowerCancel">Отмена</button>
+      </div>
+
+      <!-- Полностью выключенный экран -->
+      <div class="off-screen" id="offScreen">
+        <div class="boot-logo" id="bootLogo">HyperFluxOS 1</div>
+      </div>
+
+      <!-- Жестовая полоска -->
+      <div class="gesture-zone" id="gestureZone">
+        <div class="gesture-pill" id="gesturePill"></div>
+      </div>
+
+      <!-- 3 кнопки навигации -->
+      <div class="nav-buttons" id="navButtons">
+        <button id="navBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button id="navHome"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/></svg></button>
+        <button id="navRecent"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+      </div>
+
+      <input type="file" id="wallpaperInput" accept="image/*" hidden>
+    </div>
+
+    <!-- Физическая кнопка питания на корпусе -->
+    <button class="hw-power-btn" id="hwPowerBtn" title="Нажатие: AOD/Экран | Удержание: Питание"></button>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
