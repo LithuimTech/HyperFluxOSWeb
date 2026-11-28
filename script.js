@@ -548,8 +548,8 @@ void el.offsetWidth;
           </div>
           <div class="set-card" style="display:flex; flex-direction:column; gap:10px;">
             <span class="set-label">Автор проекта</span>
-            <a href="https://t.me" target="_blank" style="display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-radius:12px; background:rgba(59,130,246,0.15); color:#3b82f6; text-decoration:none; font-weight:700;"><span>Telegram: @you_unterstand</span><span>↗</span></a>
-            <a href="https://tiktok.com" target="_blank" style="display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-radius:12px; background:rgba(239,68,68,0.15); color:#ef4444; text-decoration:none; font-weight:700;"><span>TikTok: @lithuim_tech</span><span>↗</span></a>
+            <a href="https://t.me/you_unterstand" target="_blank" style="display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-radius:12px; background:rgba(59,130,246,0.15); color:#3b82f6; text-decoration:none; font-weight:700;"><span>Telegram: @you_unterstand</span><span>↗</span></a>
+            <a href="https://www.tiktok.com/@lithuim_tech?_r=1&_t=ZS-9BlP1VTDtrR" target="_blank" style="display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-radius:12px; background:rgba(239,68,68,0.15); color:#ef4444; text-decoration:none; font-weight:700;"><span>TikTok: @lithuim_tech</span><span>↗</span></a>
           </div>
           <div class="set-card">
             <span class="set-label">Восстановление</span>
