@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function setupTileInteraction(el, info) {
     let startX = 0, startY = 0, lpTimer = null, edgeTimer = null, isPressed = false, isDragging = false, lpTriggered = false, ghost = null, hoverTarget = null;
 
-    el.addEventListener('pointerdown', (e) => {
+        el.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       isPressed = true;
       lpTriggered = false;
@@ -196,25 +196,38 @@ document.addEventListener('DOMContentLoaded', () => {
       isDragging = false;
       el.setPointerCapture(e.pointerId);
 
-      if (info.isDesk && info.type === 'app') {
+      if (info.isDesk || info.isDock || info.inFolder) {
         lpTimer = setTimeout(() => {
           if (!isPressed || isDragging) return;
           lpTriggered = true;
-          resizeKey = info.key;
-          const r = el.getBoundingClientRect(), pr = phone.getBoundingClientRect();
-          tileMenu.style.top = Math.min(r.bottom - pr.top + 6, pr.height - 90) + 'px';
-          tileMenu.style.left = Math.min(Math.max(12, r.left - pr.left), pr.width - 190) + 'px';
-          tileMenu.classList.add('show');
-        }, 520);
+          // Показываем меню размера только для обычных плиток на рабочем столе
+          if (info.isDesk && info.type === 'app') {
+            resizeKey = info.key;
+            const r = el.getBoundingClientRect(), pr = phone.getBoundingClientRect();
+            tileMenu.style.top = Math.min(r.bottom - pr.top + 6, pr.height - 90) + 'px';
+            tileMenu.style.left = Math.min(Math.max(12, r.left - pr.left), pr.width - 190) + 'px';
+            tileMenu.classList.add('show');
+          }
+          // Лёгкий визуальный отклик, что иконка готова к перетаскиванию
+          el.style.transform = 'scale(1.08)';
+        }, 380);
       }
     });
 
-       el.addEventListener('pointermove', (e) => {
+    el.addEventListener('pointermove', (e) => {
       if (!isPressed) return;
       const dx = e.clientX - startX, dy = e.clientY - startY;
-      if (!isDragging && Math.hypot(dx, dy) > 10 && (info.isDesk || info.isDock || info.inFolder)) {
-        clearTimeout(lpTimer);
+
+      // Если палец/мышь сдвинулись ДО срабатывания удержания — отменяем таймер (это просто клик или свайп страницы)
+      if (!lpTriggered) {
+        if (Math.hypot(dx, dy) > 12) clearTimeout(lpTimer);
+        return;
+      }
+
+      // Начинаем перетаскивание ТОЛЬКО после того, как иконка была зажата!
+      if (!isDragging && Math.hypot(dx, dy) > 8) {
         tileMenu.classList.remove('show');
+        el.style.transform = '';
         isDragging = true;
         ptrDrag = info;
         el.classList.add('drag-source');
@@ -234,7 +247,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ghost.style.left = relX + 'px';
         ghost.style.top = (e.clientY - pr.top) + 'px';
 
-        // Автоперелистывание при поднесении иконки к левому/правому краю
         if (!info.inFolder) {
           if (relX > pr.width - 34 && st.curPage < st.pages.length - 1) {
             if (!edgeTimer) edgeTimer = setTimeout(() => { goPage(st.curPage + 1); edgeTimer = null; }, 450);
@@ -248,8 +260,12 @@ document.addEventListener('DOMContentLoaded', () => {
         ghost.style.display = 'none';
         const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-idx], #dock');
         ghost.style.display = '';
+
+        const isSameSlot = under && under.dataset.idx !== undefined &&
+          Number(under.dataset.pidx) === info.pIdx && Number(under.dataset.idx) === info.idx;
+
         if (hoverTarget && hoverTarget !== under) hoverTarget.classList.remove('drop-hover');
-        hoverTarget = (under && under !== el) ? under : null;
+        hoverTarget = (under && !isSameSlot) ? under : null;
         if (hoverTarget) hoverTarget.classList.add('drop-hover');
       }
     });
