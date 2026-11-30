@@ -273,9 +273,9 @@ body.dark-theme .status-bar { color: #ffffff; }
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
   transition: transform 0.18s ease, border-radius 0.3s ease;
 }
-.size-2x1 .tile-box { width: 138px; height: 56px; border-radius: 18px; }
-.size-1x2 .tile-box { width: 56px; height: 136px; border-radius: 18px; }
-.size-2x2 .tile-box { width: 138px; height: 136px; border-radius: 22px; }
+.size-2x1 .tile-box { width: 148px; height: 56px; border-radius: 18px; }
+.size-1x2 .tile-box { width: 56px; height: 138px; border-radius: 18px; }
+.size-2x2 .tile-box { width: 148px; height: 138px; border-radius: 22px; }
 .tile-label {
   font-size: 11px;
   font-weight: 600;
@@ -735,9 +735,9 @@ body.dark-theme .widget-clock-date {
   .app-tile.size-1x2 { width: 64px; height: 128px; margin-top: 3px; }
   .app-tile.size-2x2 { width: 136px; height: 128px; margin-left: 0; margin-top: 3px; }
   .tile-box, .folder-box { width: 46px; height: 46px; flex-shrink: 0; }
-  .size-2x1 .tile-box { width: 126px; height: 46px; }
-  .size-1x2 .tile-box { width: 46px; height: 108px; }
-  .size-2x2 .tile-box { width: 126px; height: 108px; }
+  .size-2x1 .tile-box { width: 128px; height: 46px; }
+  .size-1x2 .tile-box { width: 46px; height: 112px; }
+  .size-2x2 .tile-box { width: 128px; height: 112px; }
   .dock { bottom: 22px; height: 68px; border-radius: 22px; }
   .page-dots { bottom: 96px; }
   .app-tile.size-4x2 { width: 274px; height: 128px; } .app-tile.size-2x3 { width: 136px; height: 194px; } .widget-clock-time { font-size: 52px; } .size-2x3 .widget-clock-time { font-size: 68px; }
