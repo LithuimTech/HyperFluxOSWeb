@@ -667,8 +667,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let win = tile._winEl;
     if (win) {
       clearTimeout(tile._closeTimer);
-      freezeCurrentFrame(win);
-      win.style.zIndex = '32'; win.style.opacity = '1';
+      const br = win.getBoundingClientRect();
+      const pr = phone.getBoundingClientRect();
+      const cs = getComputedStyle(win);
+      win.style.transition = 'none';
+      win.style.top = (br.top - pr.top - phone.clientTop) + 'px';
+      win.style.left = (br.left - pr.left - phone.clientLeft) + 'px';
+      win.style.width = br.width + 'px';
+      win.style.height = br.height + 'px';
+      win.style.borderRadius = st.animShape === 'linear' ? '20px' : cs.borderRadius;
+      win.style.transform = 'none';
+      win.style.zIndex = '32';
+      win.style.opacity = '1';
+      void win.offsetWidth;
     } else {
       win = mk('div', 'win-instance');
       Object.assign(win.style, { transition: 'none', top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: rect.borderRadius, zIndex: '32' });
