@@ -638,35 +638,36 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('ccBright').oninput = (e) => $('brightnessOverlay').style.opacity = e.target.value / 100;
 
-    function getExactRect(tile) {
+  function getExactRect(tile) {
     const box = tile.querySelector('.tile-box, .folder-box');
-    const br = box.getBoundingClientRect();
-    const pr = phone.getBoundingClientRect();
-    const parentScaled = tile.closest('.scaled-back');
+    const vp = tile.closest('.desktop-viewport');
+    const dk = tile.closest('.dock');
+    const targetParent = vp || dk;
 
-    let left = br.left - pr.left - phone.clientLeft;
-    let top = br.top - pr.top - phone.clientTop;
-    let width = br.width;
-    let height = br.height;
-
-    if (parentScaled) {
-      const s = 0.92;
-      const sr = parentScaled.getBoundingClientRect();
-      const cx = (sr.left - pr.left - phone.clientLeft) + sr.width / 2;
-      const cy = (sr.top - pr.top - phone.clientTop) + sr.height / 2;
-      width = width / s;
-      height = height / s;
-      left = cx + (left - cx) / s;
-      top = cy + (top - cy) / s;
+    let prevT = '';
+    if (targetParent) {
+      prevT = targetParent.style.transition;
+      targetParent.style.transition = 'none';
+      targetParent.style.transform = 'none';
+      void targetParent.offsetWidth;
     }
 
-    return {
-      top: top + 'px',
-      left: left + 'px',
-      width: width + 'px',
-      height: height + 'px',
+    const br = box.getBoundingClientRect();
+    const pr = phone.getBoundingClientRect();
+    const res = {
+      top: (br.top - pr.top - phone.clientTop) + 'px',
+      left: (br.left - pr.left - phone.clientLeft) + 'px',
+      width: br.width + 'px',
+      height: br.height + 'px',
       borderRadius: st.animShape === 'linear' ? '18px' : getComputedStyle(box).borderRadius
     };
+
+    if (targetParent) {
+      targetParent.style.transform = '';
+      void targetParent.offsetWidth;
+      targetParent.style.transition = prevT;
+    }
+    return res;
   }
 
   function freezeCurrentFrame(el) {
@@ -725,10 +726,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setContrast(true);
     activeWin = { el: win, tile, rect, inFolder };
   }
-
-  function closeWin() {
+    function closeWin() {
     if (!activeWin) return;
-    const { el, tile, rect, inFolder } = activeWin;
+    const { el, tile, inFolder } = activeWin;
     activeWin = null;
     el.classList.add('closing');
     freezeCurrentFrame(el);
@@ -736,6 +736,7 @@ document.addEventListener('DOMContentLoaded', () => {
     blurLayer.classList.remove('active');
     if (!inFolder) { viewport.classList.remove('scaled-back'); dock.classList.remove('scaled-back'); wall.classList.remove('scaled'); }
     setContrast(false);
+    const rect = getExactRect(tile);
     Object.assign(el.style, {
       zIndex: '28', transition: '', top: rect.top, left: rect.left, width: rect.width, height: rect.height,
       borderRadius: st.animShape === 'linear' ? '18px' : rect.borderRadius, transform: 'none'
@@ -747,6 +748,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tile._winEl === el) tile._winEl = null;
     }, 420 * st.speed);
   }
+
   const previewOv = mk('div', 'wall-preview-overlay');
   phone.appendChild(previewOv);
 
@@ -1103,11 +1105,12 @@ document.addEventListener('DOMContentLoaded', () => {
           { text: tr.dyn, act: st.animShape === 'dynamic', fn: () => { st.animShape = 'dynamic'; saveState(); it.click(); } },
           { text: tr.lin, act: st.animShape === 'linear', fn: () => { st.animShape = 'linear'; saveState(); it.click(); } }
         ]);
-        addCard(sub, tr.animSpd, [
-          { text: tr.fast, fn: () => { st.speed = 0.6; document.documentElement.style.setProperty('--anim-speed', 0.6); saveState(); } },
-          { text: tr.std, fn: () => { st.speed = 1; document.documentElement.style.setProperty('--anim-speed', 1); saveState(); } },
-          { text: tr.slow, fn: () => { st.speed = 2.2; document.documentElement.style.setProperty('--anim-speed', 2.2); saveState(); } }
-        ]);
+addCard(sub, tr.animSpd, [
+  { text: tr.fast, fn: () => { st.speed = 0.75; document.documentElement.style.setProperty('--anim-speed', 0.75); saveState(); } },
+  { text: tr.std, fn: () => { st.speed = 1.25; document.documentElement.style.setProperty('--anim-speed', 1.25); saveState(); } },
+  { text: tr.slow, fn: () => { st.speed = 2.2; document.documentElement.style.setProperty('--anim-speed', 2.2); saveState(); } }
+]);
+
         addCard(sub, tr.nav, [
           { text: tr.gest, fn: () => { gestZone.style.display = 'flex'; $('navButtons').style.display = 'none'; saveState(); } },
           { text: tr.btns3, fn: () => { gestZone.style.display = 'none'; $('navButtons').style.display = 'flex'; saveState(); } }
