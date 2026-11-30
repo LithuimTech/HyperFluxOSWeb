@@ -252,8 +252,8 @@ body.dark-theme .status-bar { color: #ffffff; }
   touch-action: none;
 }
 .app-tile.size-2x1 { width: 156px; height: 74px; z-index: 3; }
-.app-tile.size-1x2 { width: 73px; height: 154px; z-index: 3; }
-.app-tile.size-2x2 { width: 156px; height: 154px; z-index: 3; }
+.app-tile.size-1x2 { width: 73px; height: 154px; margin-top: 4px; z-index: 3; }
+.app-tile.size-2x2 { width: 156px; height: 154px; margin-top: 4px; z-index: 3; }
 .app-tile.hidden-tile { opacity: 0 !important; }
 .app-tile.drag-source { opacity: 0.25; }
 .tile-box {
@@ -351,6 +351,7 @@ body.dark-theme .status-bar { color: #ffffff; }
               transform calc(0.38s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
               opacity calc(0.18s * var(--anim-speed)) ease;
 }
+
 .win-instance.closing { pointer-events: none; }
 .win-morph-cover {
   position: absolute;
@@ -725,9 +726,9 @@ body.dark-theme .widget-clock-date {
   row-gap: 6px;
 }
   .cell-slot, .app-tile { width: 64px; height: 62px; }
-  .app-tile.size-2x1 { width: 136px; height: 62px; }
-  .app-tile.size-1x2 { width: 64px; height: 128px; }
-  .app-tile.size-2x2 { width: 136px; height: 128px; }
+.app-tile.size-2x1 { width: 156px; height: 74px; z-index: 3; }
+.app-tile.size-1x2 { width: 73px; height: 154px; margin-top: 4px; z-index: 3; }
+.app-tile.size-2x2 { width: 156px; height: 154px; margin-top: 4px; z-index: 3; }
   .tile-box, .folder-box { width: 46px; height: 46px; flex-shrink: 0; }
   .size-2x1 .tile-box { width: 126px; height: 46px; }
   .size-1x2 .tile-box { width: 46px; height: 108px; }
