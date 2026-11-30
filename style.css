@@ -244,18 +244,23 @@ body.dark-theme .status-bar { color: #ffffff; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 2px;
   gap: 4px;
   cursor: pointer;
   position: relative;
   z-index: 2;
   touch-action: none;
 }
-.app-tile.size-2x1 { width: 156px; height: 74px; z-index: 3; }
-.app-tile.size-1x2 { width: 73px; height: 154px; margin-top: 4px; z-index: 3; }
-.app-tile.size-2x2 { width: 156px; height: 154px; margin-top: 4px; z-index: 3; }
+
+/* Точная геометрия больших плиток строго по линиям сетки */
+.app-tile.size-2x1 { width: 155px; height: 74px; margin-left: 0; z-index: 3; }
+.app-tile.size-1x2 { width: 73px; height: 154px; margin-top: 3px; z-index: 3; }
+.app-tile.size-2x2 { width: 155px; height: 154px; margin-left: 0; margin-top: 3px; z-index: 3; }
+
 .app-tile.hidden-tile { opacity: 0 !important; }
 .app-tile.drag-source { opacity: 0.25; }
+
 .tile-box {
   width: 56px;
   height: 56px;
@@ -268,9 +273,9 @@ body.dark-theme .status-bar { color: #ffffff; }
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
   transition: transform 0.18s ease, border-radius 0.3s ease;
 }
-.size-2x1 .tile-box { width: 144px; height: 58px; border-radius: 18px; }
-.size-1x2 .tile-box { width: 58px; height: 134px; border-radius: 18px; }
-.size-2x2 .tile-box { width: 144px; height: 134px; border-radius: 22px; }
+.size-2x1 .tile-box { width: 138px; height: 56px; border-radius: 18px; }
+.size-1x2 .tile-box { width: 56px; height: 136px; border-radius: 18px; }
+.size-2x2 .tile-box { width: 138px; height: 136px; border-radius: 22px; }
 .tile-label {
   font-size: 11px;
   font-weight: 600;
@@ -726,9 +731,9 @@ body.dark-theme .widget-clock-date {
   row-gap: 6px;
 }
   .cell-slot, .app-tile { width: 64px; height: 62px; }
-.app-tile.size-2x1 { width: 156px; height: 74px; z-index: 3; }
-.app-tile.size-1x2 { width: 73px; height: 154px; margin-top: 4px; z-index: 3; }
-.app-tile.size-2x2 { width: 156px; height: 154px; margin-top: 4px; z-index: 3; }
+  .app-tile.size-2x1 { width: 136px; height: 62px; margin-left: 0; }
+  .app-tile.size-1x2 { width: 64px; height: 128px; margin-top: 3px; }
+  .app-tile.size-2x2 { width: 136px; height: 128px; margin-left: 0; margin-top: 3px; }
   .tile-box, .folder-box { width: 46px; height: 46px; flex-shrink: 0; }
   .size-2x1 .tile-box { width: 126px; height: 46px; }
   .size-1x2 .tile-box { width: 46px; height: 108px; }
@@ -1035,6 +1040,17 @@ body.dark-theme .widget-clock-date {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: translate(-1px, -1.5px) scale(1.08);
+}
+/* На больших плитках PNG-картинка крупно заполняет весь блок */
+.size-1x2 .app-png-icon,
+.size-2x1 .app-png-icon,
+.size-2x2 .app-png-icon {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border-radius: 0 !important;
+  transform: translate(0, 0) scale(1.04) !important;
+  box-shadow: none !important;
 }
 
 
