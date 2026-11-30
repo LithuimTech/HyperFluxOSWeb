@@ -140,15 +140,20 @@ html, body {
   position: absolute;
   inset: 0;
   z-index: 22;
-  background: rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity calc(0.32s * var(--anim-speed)) ease;
+  /* Долгое, тягучее затухание при выходе */
+  transition: opacity calc(2.00s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
-.app-blur-layer.active { opacity: 1; }
+.app-blur-layer.active {
+  opacity: 1;
+  transition: opacity calc(0.14s * var(--anim-speed)) ease-out;
+}
+
 
 .brightness-overlay {
   position: absolute;
