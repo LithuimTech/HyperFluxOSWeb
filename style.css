@@ -73,7 +73,7 @@ html, body {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #f8fafc;
+  background: #09090b;
   background-size: cover;
   background-position: center;
   transition: transform calc(0.45s * var(--anim-speed)) var(--spring), filter 0.3s;
@@ -81,7 +81,7 @@ html, body {
 }
 .wallpaper.scaled { transform: scale(1.05); filter: brightness(0.92); }
 
-/* Живой слой полос (Суперобои HyperOS) */
+/* 1. Суперобои: Цвет (Полосы) */
 .wallpaper-stripes {
   position: absolute;
   width: 260%;
@@ -90,28 +90,65 @@ html, body {
   left: -80%;
   background: linear-gradient(180deg, #f8fafc 0%, #f8fafc 46%, #ef4444 46.2%, #ef4444 50%, #f8fafc 50.2%, #f8fafc 53%, #dc2626 53.2%, #dc2626 55.5%, #e2e8f0 55.7%, #e2e8f0 100%);
   transform-origin: center center;
-  transition: transform calc(1.05s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  transition: transform calc(1.05s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
   will-change: transform;
   pointer-events: none;
 }
+.phone-frame.state-aod .wallpaper-stripes { transform: rotate(0deg) scale(0.92); }
+.phone-frame.state-lock .wallpaper-stripes { transform: rotate(38deg) scale(1); }
+.phone-frame.state-home .wallpaper-stripes { transform: rotate(-38deg) scale(1.06); }
 
-/* 1. На AOD: полосы строго горизонтально */
-.phone-frame.state-aod .wallpaper-stripes {
-  transform: rotate(0deg) scale(0.92);
+/* 2. Суперобои: Солнечное затмение (Орбитальные сферы) */
+.wallpaper-orbs {
+  position: absolute;
+  inset: 0;
+  background: #09090b;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
 }
-/* 2. На экране блокировки: с правого нижнего к левому верхнему углу */
-.phone-frame.state-lock .wallpaper-stripes {
-  transform: rotate(38deg) scale(1);
+.wallpaper-orb {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  filter: blur(18px);
+  transition: transform calc(1.15s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
-/* 3. На рабочем столе: с левого нижнего к правому верхнему углу */
-.phone-frame.state-home .wallpaper-stripes {
-  transform: rotate(-38deg) scale(1.06);
+.wallpaper-orb.orb-2 {
+  width: 215px;
+  height: 215px;
+  filter: blur(10px);
 }
+/* AOD: Затмение в центре */
+.phone-frame.state-aod .orb-1 { transform: translate(-50%, -50%) scale(0.95); }
+.phone-frame.state-aod .orb-2 { transform: translate(-48%, -48%) scale(0.88); }
+/* Блокировка: Расходятся в левый верхний и правый нижний углы */
+.phone-frame.state-lock .orb-1 { transform: translate(-115%, -135%) scale(1.12); }
+.phone-frame.state-lock .orb-2 { transform: translate(15%, 35%) scale(1.05); }
+/* Рабочий стол: Меняют орбиту в правый верхний и левый нижний углы */
+.phone-frame.state-home .orb-1 { transform: translate(18%, -130%) scale(1.18); }
+.phone-frame.state-home .orb-2 { transform: translate(-118%, 32%) scale(1.12); }
 
-/* Просвечивание полос на AOD (как в Super Wallpapers) */
-.aod-screen {
-  background: rgba(0, 0, 0, 0.78) !important;
+.aod-screen { background: rgba(0, 0, 0, 0.72) !important; }
+
+/* Задний блюр рабочего стола при открытии приложений */
+.app-blur-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  background: rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(0.32s * var(--anim-speed)) ease;
+  will-change: opacity;
 }
+.app-blur-layer.active { opacity: 1; }
 
 .brightness-overlay {
   position: absolute;
@@ -301,12 +338,13 @@ body.dark-theme .status-bar { color: #ffffff; }
   pointer-events: auto;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
   will-change: top, left, width, height, transform;
-  transition: top calc(0.46s * var(--anim-speed)) var(--spring),
+      transition: top calc(0.46s * var(--anim-speed)) var(--spring),
               left calc(0.46s * var(--anim-speed)) var(--spring),
               width calc(0.46s * var(--anim-speed)) var(--spring),
               height calc(0.46s * var(--anim-speed)) var(--spring),
               border-radius calc(0.46s * var(--anim-speed)) var(--spring),
-              transform calc(0.32s * var(--anim-speed)) var(--spring);
+              transform calc(0.32s * var(--anim-speed)) var(--spring),
+              opacity calc(0.14s * var(--anim-speed)) ease;
 }
 .win-instance.closing { pointer-events: none !important; }
 .win-morph-cover {
@@ -690,4 +728,125 @@ body.dark-theme .widget-clock-date {
   .page-dots { bottom: 96px; }
   .app-tile.size-4x2 { width: 274px; height: 128px; } .app-tile.size-2x3 { width: 136px; height: 194px; } .widget-clock-time { font-size: 52px; } .size-2x3 .widget-clock-time { font-size: 68px; }
   }
+/* Damping-отдача иконки при посадке окна (OxygenOS / ColorOS) */
+@keyframes iconDamping {
+  0% { transform: scale(0.84); }
+  45% { transform: scale(1.08); }
+  75% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+.app-tile.damping .tile-box,
+.app-tile.damping .folder-box {
+  animation: iconDamping calc(0.44s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Визуальные карточки-превью суперобоев */
+.wall-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.wall-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.wall-thumb {
+  width: 100%;
+  aspect-ratio: 9 / 17;
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid rgba(128, 128, 128, 0.25);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.wall-card:active .wall-thumb { transform: scale(0.94); }
+.wall-card-name {
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0.85;
+  line-height: 1.15;
+}
+.mini-orb {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  filter: blur(5px);
+}
+
+/* Полноэкранный предпросмотр суперобоев */
+.wall-preview-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 98;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 52px 18px 28px;
+  background: rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.wall-preview-overlay.active { opacity: 1; pointer-events: auto; }
+.wp-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.wp-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(24, 24, 27, 0.65);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.wp-mockup {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+.wp-mock-clock {
+  font-size: 54px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  line-height: 0.95;
+}
+.wp-mock-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 42px);
+  gap: 14px;
+  margin-top: 24px;
+}
+.wp-mock-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.wp-controls {
+  background: rgba(24, 24, 27, 0.82);
+  backdrop-filter: blur(18px);
+  padding: 12px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
 

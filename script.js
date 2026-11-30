@@ -13,10 +13,15 @@ document.addEventListener('DOMContentLoaded', () => {
       folderTools: 'Инструменты', folderNew: 'Папка',
       dateStr: 'Воскресенье, 29 ноября',
       notePh: 'Заметка...', appWorks: 'Приложение работает.',
-      sDisp: 'Экран и яркость', sStyle: 'Обои и стиль', sAnim: 'Анимации и навигация', sLang: 'Язык / Language', sAbout: 'О телефоне',
+      sDisp: 'Экран и яркость', sWall: 'Обои', sStyle: 'Стиль и виджеты', sAnim: 'Анимации и навигация', sLang: 'Язык / Language', sAbout: 'О телефоне',
       theme: 'Тема', light: 'Светлая', dark: 'Тёмная', bright: 'Яркость',
-      customWall: 'Свои обои', uploadPhoto: 'Загрузить фото', stockWall: 'Суперобои (Сток)',
+      tabFiles: 'Выбрать из файлов', tabSuper: 'Суперобои',
+      catColor: 'Цвет', catEclipse: 'Солнечное затмение',
       w1: 'Белый / Красный', w2: 'Фиолет / Зелёный', w3: 'Жёлтый / Фиолет',
+      w1Inv: 'Красный / Белый', w2Inv: 'Зелёный / Фиолет', w3Inv: 'Фиолет / Жёлтый',
+      e1: 'Огненное затмение', e2: 'Неоновая корона', e3: 'Лунный титан',
+      e4: 'Дневная корона', e5: 'Утренний персик', e6: 'Небесный кварц',
+      pvAod: 'AOD', pvLock: 'Блокировка', pvHome: 'Рабочий стол', pvApply: 'Применить обои',
       wClock: 'Виджет часов (4×2 / 2×3)', add: 'Добавить', del: 'Убрать',
       toHor: 'Горизонт. (4×2)', toVer: 'Вертик. (2×3)',
       lPos: 'Позиция часов блокировки', top: 'Вверху', mid: 'Середина', bot: 'Внизу',
@@ -27,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
       fontW: 'Шрифт часов', thin: 'Тонкий', bold: 'Жирный',
       iconShape: 'Форма иконок', sq: 'Квадрат', rSq: 'Скруглённые', rnd: 'Круглые',
       animStyle: 'Стиль анимаций', dyn: 'Динамичный', lin: 'Линейный',
+      enhAnim: 'Улучшенные анимации', enhTex: 'Улучшенные текстуры',
       animSpd: 'Скорость анимаций', fast: 'Быстро', std: 'Стандарт', slow: 'Медленно',
       nav: 'Навигация', gest: 'Жесты', btns3: '3 кнопки',
       langTitle: 'Язык системы', author: 'Автор проекта',
@@ -44,10 +50,15 @@ document.addEventListener('DOMContentLoaded', () => {
       folderTools: 'Tools', folderNew: 'Folder',
       dateStr: 'Sunday, Nov 29',
       notePh: 'Write a note...', appWorks: 'App is running.',
-      sDisp: 'Display & Brightness', sStyle: 'Wallpaper & Style', sAnim: 'Animations & Navigation', sLang: 'Language / Язык', sAbout: 'About Phone',
+      sDisp: 'Display & Brightness', sWall: 'Wallpapers', sStyle: 'Style & Widgets', sAnim: 'Animations & Navigation', sLang: 'Language / Язык', sAbout: 'About Phone',
       theme: 'Theme', light: 'Light', dark: 'Dark', bright: 'Brightness',
-      customWall: 'Custom Wallpaper', uploadPhoto: 'Upload Photo', stockWall: 'Super Wallpapers',
+      tabFiles: 'Choose from Files', tabSuper: 'Super Wallpapers',
+      catColor: 'Color', catEclipse: 'Solar Eclipse',
       w1: 'White / Red', w2: 'Purple / Green', w3: 'Yellow / Purple',
+      w1Inv: 'Red / White', w2Inv: 'Green / Purple', w3Inv: 'Purple / Yellow',
+      e1: 'Fiery Eclipse', e2: 'Neon Corona', e3: 'Lunar Titanium',
+      e4: 'Daylight Corona', e5: 'Morning Peach', e6: 'Sky Quartz',
+      pvAod: 'AOD', pvLock: 'Lock Screen', pvHome: 'Home Screen', pvApply: 'Apply Wallpaper',
       wClock: 'Clock Widget (4×2 / 2×3)', add: 'Add', del: 'Remove',
       toHor: 'Horiz. (4×2)', toVer: 'Vert. (2×3)',
       lPos: 'Lock Screen Clock Position', top: 'Top', mid: 'Center', bot: 'Bottom',
@@ -58,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
       fontW: 'Clock Font Weight', thin: 'Thin', bold: 'Bold',
       iconShape: 'Icon Shape', sq: 'Square', rSq: 'Squircle', rnd: 'Circle',
       animStyle: 'Animation Style', dyn: 'Dynamic', lin: 'Linear',
+      enhAnim: 'Enhanced Animations', enhTex: 'Enhanced Textures',
       animSpd: 'Animation Speed', fast: 'Fast', std: 'Standard', slow: 'Slow',
       nav: 'Navigation', gest: 'Gestures', btns3: '3 Buttons',
       langTitle: 'System Language', author: 'Project Author',
@@ -118,29 +130,42 @@ document.addEventListener('DOMContentLoaded', () => {
     dock: ['phone', 'messages', 'browser'],
     sizes: new Map(), speed: 1, dark: false, radius: '18%', pwr: 'on',
     lockPos: 'pos-top', lockVert: false, lockSize: 68, widgetVert: false,
-    animShape: 'dynamic', lang: 'ru'
+    animShape: 'dynamic', lang: 'ru', wallMode: 'stripes',
+    enhAnim: true, enhTex: true
   };
 
   const t = () => LANG[st.lang] || LANG.ru;
   const appName = (k) => t().apps[k] || k;
 
   const $ = (id) => document.getElementById(id);
-  const phone = $('phone'), viewport = $('desktopViewport'), track = $('desktopTrack'), dots = $('pageDots'), dock = $('dock'), wall = $('wallpaper'), winLayer = $('windowsLayer');
-  const foldOv = $('folderOverlay'), foldGrid = $('folderGrid'), tileMenu = $('tileMenu'), lockScr = $('lockScreen'), aodScr = $('aodScreen'), clockBox = $('lockClockBox');
-  const pwrMenu = $('powerMenu'), offScr = $('offScreen'), bootLogo = $('bootLogo'), gestZone = $('gestureZone'), gestPill = $('gesturePill'), stBar = $('statusBar');
-  let activeWin = null, resizeKey = null, activeFolder = null, ptrDrag = null;
-
-  // Создаём слой суперобоев (поворот полос: AOD 0deg -> Блокировка 38deg -> Рабочий стол -38deg)
-  const stripes = mk('div', 'wallpaper-stripes');
-  wall.appendChild(stripes);
-  phone.classList.add('state-lock');
-
-  function setSuperWallpaper(grad) {
-    wall.style.backgroundImage = 'none';
-    if (grad) {
-stripes.style.background = grad.replace(/125deg/g, '180deg');
+const phone = $('phone'), viewport = $('desktopViewport'), track = $('desktopTrack'), dots = $('pageDots'), dock = $('dock'), wall = $('wallpaper'), winLayer = $('windowsLayer');
+const foldOv = $('folderOverlay'), foldGrid = $('folderGrid'), tileMenu = $('tileMenu'), lockScr = $('lockScreen'), aodScr = $('aodScreen'), clockBox = $('lockClockBox');
+const pwrMenu = $('powerMenu'), offScr = $('offScreen'), bootLogo = $('bootLogo'), gestZone = $('gestureZone'), gestPill = $('gesturePill'), stBar = $('statusBar');
+let activeWin = null, resizeKey = null, activeFolder = null, ptrDrag = null;
+const stripes = mk('div', 'wallpaper-stripes');
+const orbsWrap = mk('div', 'wallpaper-orbs');
+const orb1 = mk('div', 'wallpaper-orb orb-1');
+const orb2 = mk('div', 'wallpaper-orb orb-2');
+orbsWrap.append(orb1, orb2);
+wall.append(stripes, orbsWrap);
+const blurLayer = mk('div', 'app-blur-layer');
+phone.appendChild(blurLayer);
+phone.classList.add('state-lock');
+function setSuperStripes(grad) {
+st.wallMode = 'stripes';
+wall.style.backgroundImage = 'none';
+orbsWrap.style.display = 'none';
 stripes.style.display = 'block';
+if (grad) stripes.style.background = grad;
 }
+function setSuperEclipse(bg, c1, c2) {
+st.wallMode = 'eclipse';
+wall.style.backgroundImage = 'none';
+stripes.style.display = 'none';
+orbsWrap.style.display = 'block';
+orbsWrap.style.background = bg;
+orb1.style.background = c1;
+orb2.style.background = c2;
 }
 function applyLanguageUI() {
 const tr = t();
@@ -154,21 +179,23 @@ if (mTitle) mTitle.textContent = st.lang === 'en' ? 'Tile size' : 'Размер 
 }
 function saveState() {
 try {
-localStorage.setItem('hyperflux_save_v5', JSON.stringify({
+localStorage.setItem('hyperflux_save_v8', JSON.stringify({
 pages: st.pages, dock: st.dock, sizes: Array.from(st.sizes.entries()),
 speed: st.speed, dark: st.dark, radius: st.radius,
-wallBg: stripes.style.background, wallImg: wall.style.backgroundImage,
+wallMode: st.wallMode, wallBg: stripes.style.background, wallImg: wall.style.backgroundImage,
+orbBg: orbsWrap.style.background, orb1Bg: orb1.style.background, orb2Bg: orb2.style.background,
 lockH: $('lockH').style.color, lockM: $('lockM').style.color,
 lockAlign: clockBox.style.alignItems, lockWeight: $('lockTime').style.fontWeight,
 navBtns: $('navButtons').style.display === 'flex',
 lockPos: st.lockPos, lockVert: st.lockVert, lockSize: st.lockSize,
-widgetVert: st.widgetVert, animShape: st.animShape, lang: st.lang
+widgetVert: st.widgetVert, animShape: st.animShape, lang: st.lang,
+enhAnim: st.enhAnim, enhTex: st.enhTex
 }));
 } catch (e) {}
 }
 function loadState() {
 try {
-const d = JSON.parse(localStorage.getItem('hyperflux_save_v5'));
+const d = JSON.parse(localStorage.getItem('hyperflux_save_v8'));
 if (!d) return;
 if (d.pages) st.pages = d.pages;
 if (d.dock) st.dock = d.dock;
@@ -176,10 +203,15 @@ if (d.sizes) st.sizes = new Map(d.sizes);
 if (d.speed) { st.speed = d.speed; document.documentElement.style.setProperty('--anim-speed', st.speed); }
 if (d.dark) { st.dark = true; document.body.classList.add('dark-theme'); }
 if (d.radius) { st.radius = d.radius; document.documentElement.style.setProperty('--icon-radius', st.radius); }
-if (d.wallBg) stripes.style.background = d.wallBg;
-if (d.wallImg && d.wallImg !== 'none') {
+if (d.wallMode === 'eclipse') {
+setSuperEclipse(d.orbBg, d.orb1Bg, d.orb2Bg);
+} else if (d.wallImg && d.wallImg !== 'none') {
+st.wallMode = 'image';
 wall.style.backgroundImage = d.wallImg;
 stripes.style.display = 'none';
+orbsWrap.style.display = 'none';
+} else if (d.wallBg) {
+setSuperStripes(d.wallBg);
 }
 if (d.lockH) $('lockH').style.color = d.lockH;
 if (d.lockM) $('lockM').style.color = d.lockM;
@@ -192,6 +224,8 @@ if (d.lockSize) st.lockSize = d.lockSize;
 if (d.widgetVert) st.widgetVert = d.widgetVert;
 if (d.animShape) st.animShape = d.animShape;
 if (d.lang) st.lang = d.lang;
+if (typeof d.enhAnim === 'boolean') st.enhAnim = d.enhAnim;
+if (typeof d.enhTex === 'boolean') st.enhTex = d.enhTex;
 } catch (e) {}
 clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot');
 clockBox.classList.add(st.lockPos);
@@ -581,29 +615,40 @@ top: (br.top - pr.top - phone.clientTop) + 'px',
 left: (br.left - pr.left - phone.clientLeft) + 'px',
 width: br.width + 'px',
 height: br.height + 'px',
-borderRadius: st.animShape === 'linear' ? '20px' : getComputedStyle(box).borderRadius
+borderRadius: st.animShape === 'linear' ? '18px' : getComputedStyle(box).borderRadius
 };
 }
 function freezeCurrentFrame(el) {
 const cs = getComputedStyle(el);
-const curTop = cs.top, curLeft = cs.left, curW = cs.width, curH = cs.height, curRad = cs.borderRadius;
+const curTop = cs.top, curLeft = cs.left, curW = cs.width, curH = cs.height;
 el.style.transition = 'none';
 el.style.top = curTop;
 el.style.left = curLeft;
 el.style.width = curW;
 el.style.height = curH;
-el.style.borderRadius = curRad;
+el.style.borderRadius = st.animShape === 'linear' ? '20px' : cs.borderRadius;
 el.style.transform = 'scale(1)';
 void el.offsetWidth;
 }
 function openApp(k, tile, inFolder) {
+// Если «Улучшенные анимации» (параллельные) выключены, а в фоне ещё закрывается окно — ждём завершения
+if (!st.enhAnim && winLayer.querySelector('.win-instance.closing')) return;
+// Если открыто другое окно, а параллельные анимации включены — плавно сворачиваем его параллельно
+if (activeWin && activeWin.tile !== tile) {
+if (st.enhAnim) closeWin(false);
+else return;
+}
 const a = APPS.get(k), rect = getExactRect(tile);
+tile.classList.remove('damping');
 tile.classList.add('hidden-tile');
 let win = tile._winEl;
 if (win) {
 clearTimeout(tile._closeTimer);
+clearTimeout(tile._hopTimer);
+clearTimeout(tile._arcTimer);
 freezeCurrentFrame(win);
 win.style.zIndex = '32';
+win.style.opacity = '1';
 } else {
 win = mk('div', 'win-instance');
 Object.assign(win.style, { transition: 'none', top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: rect.borderRadius, zIndex: '32' });
@@ -621,8 +666,12 @@ void win.offsetWidth;
 if (k === 'settings') initSettings(win);
 }
 win.classList.remove('closing');
-Object.assign(win.style, { transition: '', top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '20px' });
+Object.assign(win.style, { transition: '', top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '20px', transform: 'none', opacity: '1' });
 win.querySelector('.win-morph-cover').style.opacity = '0';
+// Блюр включается только если активны «Улучшенные текстуры»
+blurLayer.style.opacity = '';
+if (st.enhTex) blurLayer.classList.add('active');
+else blurLayer.classList.remove('active');
 if (!inFolder) {
 viewport.classList.add('scaled-back');
 dock.classList.add('scaled-back');
@@ -631,25 +680,127 @@ wall.classList.add('scaled');
 setContrast(true);
 activeWin = { el: win, tile, rect, inFolder };
 }
-function closeWin() {
-if (!activeWin) return;
-const { el, tile, rect, inFolder } = activeWin;
-activeWin = null;
-el.classList.add('closing');
-freezeCurrentFrame(el);
-if (!inFolder) {
-viewport.classList.remove('scaled-back');
-dock.classList.remove('scaled-back');
-wall.classList.remove('scaled');
-}
-setContrast(false);
-Object.assign(el.style, { zIndex: '28', transition: '', top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: rect.borderRadius });
-el.querySelector('.win-morph-cover').style.opacity = '1';
-tile._closeTimer = setTimeout(() => {
-tile.classList.remove('hidden-tile');
-el.remove();
-tile._winEl = null;
-}, 420 * st.speed);
+  function closeWin() {
+    if (!activeWin) return;
+    const { el, tile, rect, inFolder } = activeWin;
+    activeWin = null;
+    el.classList.add('closing');
+    freezeCurrentFrame(el);
+
+    blurLayer.style.opacity = '';
+    blurLayer.classList.remove('active');
+    if (!inFolder) {
+      viewport.classList.remove('scaled-back');
+      dock.classList.remove('scaled-back');
+      wall.classList.remove('scaled');
+    }
+    setContrast(false);
+
+    Object.assign(el.style, {
+      zIndex: '28',
+      transition: '',
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+      borderRadius: st.animShape === 'linear' ? '18px' : rect.borderRadius,
+      transform: 'none'
+    });
+    el.querySelector('.win-morph-cover').style.opacity = '1';
+
+    tile._closeTimer = setTimeout(() => {
+      tile.classList.remove('hidden-tile');
+      el.remove();
+      if (tile._winEl === el) tile._winEl = null;
+    }, 420 * st.speed);
+  }
+
+// Полноэкранный интерактивный предпросмотр суперобоев (прячем окна настроек, чтобы видеть сами обои!)
+const previewOv = mk('div', 'wall-preview-overlay');
+phone.appendChild(previewOv);
+function openWallpaperPreview(title, applyFn) {
+const tr = t();
+const prevMode = st.wallMode;
+const prevStripesBg = stripes.style.background;
+const prevOrbBg = orbsWrap.style.background;
+const prevOrb1 = orb1.style.background;
+const prevOrb2 = orb2.style.background;
+const prevWallImg = wall.style.backgroundImage;
+applyFn();
+// Временно скрываем окно настроек и блюр, чтобы обои были видны во всей красе!
+winLayer.style.opacity = '0';
+winLayer.style.pointerEvents = 'none';
+blurLayer.style.opacity = '0';
+viewport.style.opacity = '0';
+dock.style.opacity = '0';
+previewOv.innerHTML = '';
+const topBar = mk('div', 'wp-top-bar');
+const badge = mk('div', '', title);
+Object.assign(badge.style, { background: 'rgba(24,24,27,0.7)', backdropFilter: 'blur(12px)', padding: '7px 14px', borderRadius: '99px', fontSize: '12px', fontWeight: '700' });
+const closeBtn = mk('button', 'wp-close', '✕');
+topBar.append(badge, closeBtn);
+const mock = mk('div', 'wp-mockup');
+const mClock = mk('div', 'wp-mock-clock', $('statusClock').textContent);
+const mGrid = mk('div', 'wp-mock-grid');
+for (let i = 0; i < 8; i++) mGrid.appendChild(mk('div', 'wp-mock-icon'));
+mGrid.style.display = 'none';
+mock.append(mClock, mGrid);
+const controls = mk('div', 'wp-controls');
+const modeRow = mk('div', 'chip-row');
+const setPreviewState = (stateCls) => {
+phone.classList.remove('state-aod', 'state-lock', 'state-home');
+phone.classList.add(stateCls);
+mClock.style.display = stateCls === 'state-home' ? 'none' : 'block';
+mGrid.style.display = stateCls === 'state-home' ? 'grid' : 'none';
+};
+const mkModeBtn = (label, stateCls, active) => {
+const b = mk('button', 'chip' + (active ? ' active' : ''), label);
+b.onclick = () => {
+modeRow.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+b.classList.add('active');
+setPreviewState(stateCls);
+};
+return b;
+};
+modeRow.append(
+mkModeBtn(tr.pvAod, 'state-aod', false),
+mkModeBtn(tr.pvLock, 'state-lock', true),
+mkModeBtn(tr.pvHome, 'state-home', false)
+);
+const applyBtn = mk('button', 'chip active', tr.pvApply);
+Object.assign(applyBtn.style, { width: '100%', padding: '10px', fontSize: '13px' });
+const restoreState = () => {
+phone.classList.remove('state-aod', 'state-lock', 'state-home');
+phone.classList.add('state-home');
+previewOv.classList.remove('active');
+winLayer.style.opacity = '';
+winLayer.style.pointerEvents = '';
+blurLayer.style.opacity = '';
+viewport.style.opacity = '';
+dock.style.opacity = '';
+};
+closeBtn.onclick = () => {
+if (prevMode === 'eclipse') setSuperEclipse(prevOrbBg, prevOrb1, prevOrb2);
+else if (prevMode === 'image') {
+st.wallMode = 'image'; wall.style.backgroundImage = prevWallImg;
+stripes.style.display = 'none'; orbsWrap.style.display = 'none';
+} else setSuperStripes(prevStripesBg);
+restoreState();
+};
+applyBtn.onclick = () => {
+saveState();
+restoreState();
+};
+previewOv.onclick = (e) => {
+if (e.target !== previewOv) return;
+const btns = modeRow.querySelectorAll('.chip');
+const curIdx = Array.from(btns).findIndex(b => b.classList.contains('active'));
+btns[(curIdx + 1) % 3].click();
+};
+controls.append(modeRow, applyBtn);
+previewOv.append(topBar, mock, controls);
+setPreviewState('state-lock');
+previewOv.classList.add('active');
 }
 function setContrast(inApp) {
 const dark = inApp && !st.dark;
@@ -663,6 +814,7 @@ const root = mk('div', 'set-list');
 root.id = 'sRoot';
 const items = [
 { s: 'disp', bg: '#f59e0b', ic: 'gallery', t: tr.sDisp },
+{ s: 'wall', bg: '#f43f5e', ic: 'gallery', t: tr.sWall },
 { s: 'style', bg: '#ec4899', ic: 'notes', t: tr.sStyle },
 { s: 'anim', bg: '#3b82f6', ic: 'clock', t: tr.sAnim },
 { s: 'lang', bg: '#8b5cf6', ic: 'browser', t: tr.sLang },
@@ -734,13 +886,62 @@ rng.type = 'range'; rng.min = 0; rng.max = 75; rng.value = 0;
 rng.oninput = (e) => $('brightnessOverlay').style.opacity = e.target.value / 100;
 bCard.appendChild(rng);
 sub.appendChild(bCard);
-} else if (sec === 'style') {
-addCard(sub, tr.customWall, [{ text: tr.uploadPhoto, act: true, full: true, fn: () => $('wallpaperInput').click() }]);
-addCard(sub, tr.stockWall, [
-{ text: tr.w1, fn: () => { setSuperWallpaper('linear-gradient(180deg, #f8fafc 0%, #f8fafc 46%, #ef4444 46.2%, #ef4444 50%, #f8fafc 50.2%, #f8fafc 53%, #dc2626 53.2%, #dc2626 55.5%, #e2e8f0 55.7%, #e2e8f0 100%)'); saveState(); } },
-{ text: tr.w2, fn: () => { setSuperWallpaper('linear-gradient(180deg, #3b0764 0%, #3b0764 46%, #22c55e 46.2%, #22c55e 50%, #3b0764 50.2%, #3b0764 53%, #16a34a 53.2%, #16a34a 55.5%, #2e1065 55.7%, #2e1065 100%)'); saveState(); } },
-{ text: tr.w3, fn: () => { setSuperWallpaper('linear-gradient(180deg, #facc15 0%, #facc15 46%, #7e22ce 46.2%, #7e22ce 50%, #facc15 50.2%, #facc15 53%, #6b21a8 53.2%, #6b21a8 55.5%, #eab308 55.7%, #eab308 100%)'); saveState(); } }
+} else if (sec === 'wall') {
+const swBox = mk('div');
+addCard(sub, tr.sWall, [
+{ text: tr.tabFiles, fn: () => $('wallpaperInput').click() },
+{ text: tr.tabSuper, act: true, fn: () => { swBox.style.display = 'block'; } }
 ]);
+const secColor = mk('div', 'set-card');
+secColor.appendChild(mk('span', 'set-label', tr.catColor));
+const gridC = mk('div', 'wall-grid');
+const colorPresets = [
+{ text: tr.w1, bg: 'linear-gradient(142deg, #f8fafc 0%, #f8fafc 44%, #ef4444 44.5%, #ef4444 50%, #f8fafc 50.5%, #f8fafc 54%, #dc2626 54.5%, #dc2626 58%, #e2e8f0 58.5%, #e2e8f0 100%)', full: 'linear-gradient(180deg, #f8fafc 0%, #f8fafc 46%, #ef4444 46.2%, #ef4444 50%, #f8fafc 50.2%, #f8fafc 53%, #dc2626 53.2%, #dc2626 55.5%, #e2e8f0 55.7%, #e2e8f0 100%)' },
+{ text: tr.w1Inv, bg: 'linear-gradient(142deg, #dc2626 0%, #dc2626 44%, #ffffff 44.5%, #ffffff 50%, #dc2626 50.5%, #dc2626 54%, #f8fafc 54.5%, #f8fafc 58%, #b91c1c 58.5%, #b91c1c 100%)', full: 'linear-gradient(180deg, #dc2626 0%, #dc2626 46%, #ffffff 46.2%, #ffffff 50%, #dc2626 50.2%, #dc2626 53%, #f8fafc 53.2%, #f8fafc 55.5%, #b91c1c 55.7%, #b91c1c 100%)' },
+{ text: tr.w2, bg: 'linear-gradient(142deg, #3b0764 0%, #3b0764 44%, #22c55e 44.5%, #22c55e 50%, #3b0764 50.5%, #3b0764 54%, #16a34a 54.5%, #16a34a 58%, #2e1065 58.5%, #2e1065 100%)', full: 'linear-gradient(180deg, #3b0764 0%, #3b0764 46%, #22c55e 46.2%, #22c55e 50%, #3b0764 50.2%, #3b0764 53%, #16a34a 53.2%, #16a34a 55.5%, #2e1065 55.7%, #2e1065 100%)' },
+{ text: tr.w2Inv, bg: 'linear-gradient(142deg, #16a34a 0%, #16a34a 44%, #a855f7 44.5%, #a855f7 50%, #16a34a 50.5%, #16a34a 54%, #9333ea 54.5%, #9333ea 58%, #15803d 58.5%, #15803d 100%)', full: 'linear-gradient(180deg, #16a34a 0%, #16a34a 46%, #a855f7 46.2%, #a855f7 50%, #16a34a 50.2%, #16a34a 53%, #9333ea 53.2%, #9333ea 55.5%, #15803d 55.7%, #15803d 100%)' },
+{ text: tr.w3, bg: 'linear-gradient(142deg, #facc15 0%, #facc15 44%, #7e22ce 44.5%, #7e22ce 50%, #facc15 50.5%, #facc15 54%, #6b21a8 54.5%, #6b21a8 58%, #eab308 58.5%, #eab308 100%)', full: 'linear-gradient(180deg, #facc15 0%, #facc15 46%, #7e22ce 46.2%, #7e22ce 50%, #facc15 50.2%, #facc15 53%, #6b21a8 53.2%, #6b21a8 55.5%, #eab308 55.7%, #eab308 100%)' },
+{ text: tr.w3Inv, bg: 'linear-gradient(142deg, #6b21a8 0%, #6b21a8 44%, #facc15 44.5%, #facc15 50%, #6b21a8 50.5%, #6b21a8 54%, #fde047 54.5%, #fde047 58%, #581c87 58.5%, #581c87 100%)', full: 'linear-gradient(180deg, #6b21a8 0%, #6b21a8 46%, #facc15 46.2%, #facc15 50%, #6b21a8 50.2%, #6b21a8 53%, #fde047 53.2%, #fde047 55.5%, #581c87 55.7%, #581c87 100%)' }
+];
+colorPresets.forEach(p => {
+const card = mk('div', 'wall-card');
+const thumb = mk('div', 'wall-thumb');
+thumb.style.background = p.bg;
+card.append(thumb, mk('span', 'wall-card-name', p.text));
+card.onclick = () => openWallpaperPreview(p.text, () => setSuperStripes(p.full));
+gridC.appendChild(card);
+});
+secColor.appendChild(gridC);
+const divider = mk('hr');
+Object.assign(divider.style, { border: 'none', borderTop: '1px solid rgba(128,128,128,0.28)', margin: '14px 4px' });
+const secEclipse = mk('div', 'set-card');
+secEclipse.appendChild(mk('span', 'set-label', tr.catEclipse));
+const gridE = mk('div', 'wall-grid');
+const eclipsePresets = [
+{ text: tr.e1, bg: 'radial-gradient(circle at center, #1c1917 0%, #09090b 100%)', c1: 'radial-gradient(circle, #f97316 0%, #dc2626 70%, transparent 100%)', c2: 'radial-gradient(circle, #fbbf24 0%, #ea580c 75%, transparent 100%)' },
+{ text: tr.e2, bg: 'radial-gradient(circle at center, #1e1b4b 0%, #09090b 100%)', c1: 'radial-gradient(circle, #06b6d4 0%, #3b82f6 70%, transparent 100%)', c2: 'radial-gradient(circle, #a855f7 0%, #6366f1 75%, transparent 100%)' },
+{ text: tr.e3, bg: 'radial-gradient(circle at center, #18181b 0%, #000000 100%)', c1: 'radial-gradient(circle, #e2e8f0 0%, #64748b 70%, transparent 100%)', c2: 'radial-gradient(circle, #38bdf8 0%, #0284c7 75%, transparent 100%)' },
+{ text: tr.e4, bg: 'linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%)', c1: 'radial-gradient(circle, #fb923c 0%, #f97316 70%, transparent 100%)', c2: 'radial-gradient(circle, #fde047 0%, #f59e0b 75%, transparent 100%)' },
+{ text: tr.e5, bg: 'linear-gradient(160deg, #fff1f2 0%, #ffe4e6 100%)', c1: 'radial-gradient(circle, #fb7185 0%, #f43f5e 70%, transparent 100%)', c2: 'radial-gradient(circle, #fdba74 0%, #fb923c 75%, transparent 100%)' },
+{ text: tr.e6, bg: 'linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)', c1: 'radial-gradient(circle, #38bdf8 0%, #0284c7 70%, transparent 100%)', c2: 'radial-gradient(circle, #818cf8 0%, #6366f1 75%, transparent 100%)' }
+];
+eclipsePresets.forEach(p => {
+const card = mk('div', 'wall-card');
+const thumb = mk('div', 'wall-thumb');
+thumb.style.background = p.bg;
+const o1 = mk('div', 'mini-orb');
+o1.style.background = p.c1; o1.style.top = '10%'; o1.style.left = '-12%';
+const o2 = mk('div', 'mini-orb');
+o2.style.background = p.c2; o2.style.bottom = '10%'; o2.style.right = '-12%';
+thumb.append(o1, o2);
+card.append(thumb, mk('span', 'wall-card-name', p.text));
+card.onclick = () => openWallpaperPreview(p.text, () => setSuperEclipse(p.bg, p.c1, p.c2));
+gridE.appendChild(card);
+});
+secEclipse.appendChild(gridE);
+swBox.append(secColor, divider, secEclipse);
+sub.appendChild(swBox);
+} else if (sec === 'style') {
 addCard(sub, tr.wClock, [
 { text: tr.add, fn: () => { if (!st.pages.some(pg => pg.some(x => x && x.type === 'widget'))) { st.pages = { type: 'widget', key: 'clock_w' }; render(); } } },
 { text: tr.del, fn: () => { st.pages.forEach(pg => pg.forEach((x, idx) => { if (x && x.type === 'widget') pg[idx] = null; })); render(); } },
@@ -767,12 +968,12 @@ saveState();
 };
 szCard.appendChild(szRng);
 sub.appendChild(szCard);
-addCard(sub, tr.cColor, [
-{ text: tr.cW, fn: () => { $('lockH').style.color = '#ffffff'; $('lockM').style.color = '#ffffff'; render(); } },
-{ text: tr.cWR, fn: () => { $('lockH').style.color = '#ffffff'; $('lockM').style.color = '#ef4444'; render(); } },
-{ text: tr.cPG, fn: () => { $('lockH').style.color = '#a855f7'; $('lockM').style.color = '#22c55e'; render(); } },
-{ text: tr.cYP, fn: () => { $('lockH').style.color = '#facc15'; $('lockM').style.color = '#a855f7'; render(); } }
-]);
+        addCard(sub, tr.cColor, [
+          { text: tr.cW, fn: () => { $('lockH').style.color = '#ffffff'; $('lockM').style.color = '#ffffff'; render(); } },
+          { text: tr.cWR, fn: () => { $('lockH').style.color = '#ffffff'; $('lockM').style.color = '#ef4444'; render(); } },
+          { text: tr.cPG, fn: () => { $('lockH').style.color = '#a855f7'; $('lockM').style.color = '#22c55e'; render(); } },
+          { text: tr.cYP, fn: () => { $('lockH').style.color = '#facc15'; $('lockM').style.color = '#a855f7'; render(); } }
+        ]);
 addCard(sub, tr.alignW, [
 { text: tr.left, fn: () => { clockBox.style.alignItems = 'flex-start'; clockBox.style.textAlign = 'left'; render(); } },
 { text: tr.center, fn: () => { clockBox.style.alignItems = 'center'; clockBox.style.textAlign = 'center'; render(); } },
@@ -788,6 +989,14 @@ addCard(sub, tr.iconShape, [
 { text: tr.rnd, fn: () => { st.radius = '50%'; document.documentElement.style.setProperty('--icon-radius', '50%'); saveState(); } }
 ]);
 } else if (sec === 'anim') {
+addCard(sub, tr.enhAnim, [
+{ text: tr.on, act: st.enhAnim, fn: () => { st.enhAnim = true; saveState(); it.click(); } },
+{ text: tr.off, act: !st.enhAnim, fn: () => { st.enhAnim = false; saveState(); it.click(); } }
+]);
+addCard(sub, tr.enhTex, [
+{ text: tr.on, act: st.enhTex, fn: () => { st.enhTex = true; blurLayer.classList.add('active'); saveState(); it.click(); } },
+{ text: tr.off, act: !st.enhTex, fn: () => { st.enhTex = false; blurLayer.classList.remove('active'); saveState(); it.click(); } }
+]);
 addCard(sub, tr.animStyle, [
 { text: tr.dyn, act: st.animShape === 'dynamic', fn: () => { st.animShape = 'dynamic'; saveState(); it.click(); } },
 { text: tr.lin, act: st.animShape === 'linear', fn: () => { st.animShape = 'linear'; saveState(); it.click(); } }
@@ -795,8 +1004,7 @@ addCard(sub, tr.animStyle, [
 addCard(sub, tr.animSpd, [
 { text: tr.fast, fn: () => { st.speed = 0.6; document.documentElement.style.setProperty('--anim-speed', 0.6); saveState(); } },
 { text: tr.std, fn: () => { st.speed = 1; document.documentElement.style.setProperty('--anim-speed', 1); saveState(); } },
-{ text: tr.slow, fn: () => { st.speed = 2.2; document.documentElement.style.setProperty('--anim-speed',
-2.2); saveState(); } }
+{ text: tr.slow, fn: () => { st.speed = 2.2; document.documentElement.style.setProperty('--anim-speed', 2.2); saveState(); } }
 ]);
 addCard(sub, tr.nav, [
 { text: tr.gest, fn: () => { gestZone.style.display = 'flex'; $('navButtons').style.display = 'none'; saveState(); } },
@@ -812,7 +1020,7 @@ const hero = mk('div', 'set-card');
 hero.style.textAlign = 'center'; hero.style.padding = '20px 14px';
 const title = mk('div', '', 'HyperFluxOS 1');
 Object.assign(title.style, { fontSize: '24px', fontWeight: '800', background: 'linear-gradient(135deg,#ef4444,#a855f7)', webkitBackgroundClip: 'text', webkitTextFillColor: 'transparent' });
-const ver = mk('div', '', 'Web Edition • v1.1');
+const ver = mk('div', '', 'Web Edition • v1.3');
 ver.style.fontSize = '12px'; ver.style.opacity = '0.65'; ver.style.marginTop = '4px';
 hero.append(title, ver);
 sub.appendChild(hero);
@@ -832,7 +1040,7 @@ mkLink('TikTok: @lithuim_tech', 'https://www.tiktok.com/@lithuim_tech?_r=1&_t=ZS
 );
 sub.appendChild(links);
 addCard(sub, tr.restore, [
-{ text: tr.resetBtn, danger: true, full: true, fn: () => { localStorage.removeItem('hyperflux_save_v5'); location.reload(); } }
+{ text: tr.resetBtn, danger: true, full: true, fn: () => { localStorage.removeItem('hyperflux_save_v8'); location.reload(); } }
 ]);
 }
 });
@@ -841,8 +1049,10 @@ $('wallpaperInput').onchange = (e) => {
 const f = e.target.files.item(0); if (!f) return;
 const r = new FileReader();
 r.onload = (ev) => {
+st.wallMode = 'image';
 wall.style.backgroundImage = 'url(' + ev.target.result + ')';
 stripes.style.display = 'none';
+orbsWrap.style.display = 'none';
 saveState();
 };
 r.readAsDataURL(f);
@@ -861,7 +1071,8 @@ if (!gestMoved) { gestMoved = true; freezeCurrentFrame(activeWin.el); }
 const progress = Math.min(dy / 380, 1);
 const scale = 1 - progress * 0.34;
 activeWin.el.style.transform = 'translate3d(' + (dx * 0.45) + 'px, ' + (-dy * 0.52) + 'px, 0) scale(' + scale + ')';
-activeWin.el.style.borderRadius = (20 + progress * 16) + 'px';
+if (st.animShape !== 'linear') activeWin.el.style.borderRadius = (20 + progress * 16) + 'px';
+if (st.enhTex) blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.4));
 }
 });
 const finishGesture = (e) => {
@@ -881,15 +1092,19 @@ activeWin.el.style.height = br.height + 'px';
 void activeWin.el.offsetWidth;
 }
 activeWin.el.style.transition = '';
-if (dy > 18 || !gestMoved) closeWin();
-else Object.assign(activeWin.el.style, { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '20px', transform: 'none' });
+if (dy > 18 || !gestMoved) {
+closeWin(gestMoved);
+} else {
+blurLayer.style.opacity = '';
+Object.assign(activeWin.el.style, { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '20px', transform: 'none' });
+}
 } else {
 foldOv.classList.remove('active');
 }
 };
 gestZone.addEventListener('pointerup', finishGesture);
 gestZone.addEventListener('pointercancel', () => { drag = false; });
-$('navHome').onclick = $('navBack').onclick = () => { closeWin(); foldOv.classList.remove('active'); };
+$('navHome').onclick = $('navBack').onclick = () => { closeWin(false); foldOv.classList.remove('active'); };
 foldOv.onclick = (e) => { if (e.target === foldOv) foldOv.classList.remove('active'); };
 phone.classList.add('is-locked');
 function getClockToWidgetDelta(wEl) {
@@ -925,7 +1140,6 @@ return { dx, dy, scale };
 $('fpUnlock').onclick = () => {
 const wEl = $('deskClockWidget');
 const wPage = wEl ? Number(wEl.closest('.cell-slot')?.dataset.pidx) : -1;
-// Поворачиваем суперобои в положение рабочего стола (-38deg)
 phone.classList.remove('state-lock', 'state-aod');
 phone.classList.add('state-home');
 if (wEl && wPage === st.curPage) {
@@ -990,7 +1204,6 @@ const wPage = wEl ? Number(wEl.closest('.cell-slot')?.dataset.pidx) : -1;
 st.pwr = 'aod';
 aodScr.classList.add('active');
 lockScr.classList.remove('unlocked');
-// Поворачиваем суперобои горизонтально для AOD (0deg)
 phone.classList.remove('state-home', 'state-lock');
 phone.classList.add('state-aod');
 if (wasUnlocked && wEl && wPage === st.curPage && !activeWin) {
@@ -1045,7 +1258,6 @@ phone.classList.add('state-lock');
   $('btnPowerCancel').onclick = () => pwrMenu.classList.remove('active');
   $('btnPowerOff').onclick = () => { pwrMenu.classList.remove('active'); st.pwr = 'off'; offScr.classList.add('active'); };
   $('btnReboot').onclick = () => { pwrMenu.classList.remove('active'); st.pwr = 'off'; offScr.classList.add('active'); setTimeout(boot, 900); };
-
-  loadState();
-  render();
+loadState();
+render();
 });
