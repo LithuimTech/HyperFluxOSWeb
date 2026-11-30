@@ -1,5 +1,5 @@
 :root {
-  --anim-speed: 1.25;
+  --anim-speed: 1.0;
   --icon-radius: 18%;
   --spring: cubic-bezier(0.35, 0.57, 0.00, 1.00);
   --bg-win: #ffffff;

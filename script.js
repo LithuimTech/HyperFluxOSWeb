@@ -1130,9 +1130,9 @@ function cacheHomeRects() {
           { text: tr.lin, act: st.animShape === 'linear', fn: () => { st.animShape = 'linear'; saveState(); it.click(); } }
         ]);
 addCard(sub, tr.animSpd, [
-  { text: tr.fast, fn: () => { st.speed = 0.75; document.documentElement.style.setProperty('--anim-speed', 0.75); saveState(); } },
-  { text: tr.std, fn: () => { st.speed = 1.25; document.documentElement.style.setProperty('--anim-speed', 1.25); saveState(); } },
-  { text: tr.slow, fn: () => { st.speed = 2.2; document.documentElement.style.setProperty('--anim-speed', 2.2); saveState(); } }
+  { text: tr.fast, fn: () => { st.speed = 0.65; document.documentElement.style.setProperty('--anim-speed', 0.65); saveState(); } },
+  { text: tr.std, fn: () => { st.speed = 1.0; document.documentElement.style.setProperty('--anim-speed', 1.0); saveState(); } },
+  { text: tr.slow, fn: () => { st.speed = 2.0; document.documentElement.style.setProperty('--anim-speed', 2.0); saveState(); } }
 ]);
 
         addCard(sub, tr.nav, [
