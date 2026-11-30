@@ -310,8 +310,8 @@ if (item.type === 'widget') {
 el = mk('div', 'app-tile ' + (st.widgetVert ? 'size-2x3' : 'size-4x2'));
 const box = mk('div', 'widget-clock-box');
 box.id = 'deskClockWidget';
-box.style.alignItems = clockBox.style.alignItems || 'center';
-box.style.textAlign = clockBox.style.textAlign || 'center';
+box.style.alignItems = 'center';
+box.style.textAlign = 'center';
 const tRow = mk('div', 'widget-clock-time');
 tRow.style.fontWeight = $('lockTime').style.fontWeight || '700';
 const wH = mk('span', 'w-hour', $('lockH').textContent);
@@ -974,11 +974,11 @@ sub.appendChild(szCard);
           { text: tr.cPG, fn: () => { $('lockH').style.color = '#a855f7'; $('lockM').style.color = '#22c55e'; render(); } },
           { text: tr.cYP, fn: () => { $('lockH').style.color = '#facc15'; $('lockM').style.color = '#a855f7'; render(); } }
         ]);
-addCard(sub, tr.alignW, [
-{ text: tr.left, fn: () => { clockBox.style.alignItems = 'flex-start'; clockBox.style.textAlign = 'left'; render(); } },
-{ text: tr.center, fn: () => { clockBox.style.alignItems = 'center'; clockBox.style.textAlign = 'center'; render(); } },
-{ text: tr.right, fn: () => { clockBox.style.alignItems = 'flex-end'; clockBox.style.textAlign = 'right'; render(); } }
-]);
+        addCard(sub, tr.alignW, [
+          { text: tr.left, fn: () => { clockBox.style.alignItems = 'flex-start'; clockBox.style.textAlign = 'left'; saveState(); } },
+          { text: tr.center, fn: () => { clockBox.style.alignItems = 'center'; clockBox.style.textAlign = 'center'; saveState(); } },
+          { text: tr.right, fn: () => { clockBox.style.alignItems = 'flex-end'; clockBox.style.textAlign = 'right'; saveState(); } }
+        ]);
 addCard(sub, tr.fontW, [
 { text: tr.thin, fn: () => { $('lockTime').style.fontWeight = '200'; render(); } },
 { text: tr.bold, fn: () => { $('lockTime').style.fontWeight = '700'; render(); } }
