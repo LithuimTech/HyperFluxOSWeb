@@ -444,7 +444,9 @@ document.addEventListener('DOMContentLoaded', () => {
       setupTileInteraction(el, { type: 'app', key: k, idx, isDock: true });
       dock.appendChild(el);
     });
-    saveState();
+  requestAnimationFrame(cacheHomeRects);
+  saveState();
+
   }
   function setupTileInteraction(el, info) {
     let startX = 0, startY = 0, lpTimer = null, edgeTimer = null, isPressed = false, isDragging = false, lpTriggered = false, ghost = null, hoverTarget = null;
@@ -583,6 +585,7 @@ document.addEventListener('DOMContentLoaded', () => {
     st.curPage = Math.max(0, Math.min(st.pages.length - 1, p));
     track.style.transform = 'translateX(-' + (st.curPage * 50) + '%)';
     dots.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === st.curPage));
+    setTimeout(cacheHomeRects, 430);
   }
 
   function openFolderModal(folder) {
@@ -638,37 +641,58 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('ccBright').oninput = (e) => $('brightnessOverlay').style.opacity = e.target.value / 100;
 
-  function getExactRect(tile) {
-    const box = tile.querySelector('.tile-box, .folder-box');
-    const vp = tile.closest('.desktop-viewport');
-    const dk = tile.closest('.dock');
-    const targetParent = vp || dk;
-
-    let prevT = '';
-    if (targetParent) {
-      prevT = targetParent.style.transition;
-      targetParent.style.transition = 'none';
-      targetParent.style.transform = 'none';
-      void targetParent.offsetWidth;
-    }
-
-    const br = box.getBoundingClientRect();
+function cacheHomeRects() {
+  if (phone.classList.contains('is-locked') || viewport.classList.contains('scaled-back')) return;
     const pr = phone.getBoundingClientRect();
-    const res = {
-      top: (br.top - pr.top - phone.clientTop) + 'px',
-      left: (br.left - pr.left - phone.clientLeft) + 'px',
-      width: br.width + 'px',
-      height: br.height + 'px',
-      borderRadius: st.animShape === 'linear' ? '18px' : getComputedStyle(box).borderRadius
-    };
-
-    if (targetParent) {
-      targetParent.style.transform = '';
-      void targetParent.offsetWidth;
-      targetParent.style.transition = prevT;
-    }
-    return res;
+    phone.querySelectorAll('.app-tile').forEach(tile => {
+      const box = tile.querySelector('.tile-box, .folder-box');
+      if (!box) return;
+      const br = box.getBoundingClientRect();
+      tile._homeRect = {
+        top: (br.top - pr.top - phone.clientTop) + 'px',
+        left: (br.left - pr.left - phone.clientLeft) + 'px',
+        width: br.width + 'px',
+        height: br.height + 'px'
+      };
+    });
   }
+
+    function getExactRect(tile) {
+    const box = tile.querySelector('.tile-box, .folder-box');
+    const rad = st.animShape === 'linear' ? '18px' : getComputedStyle(box).borderRadius;
+    if (tile._homeRect && !tile.closest('.folder-grid')) {
+      return { ...tile._homeRect, borderRadius: rad };
+    }
+    const pr = phone.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    const parent = tile.closest('.desktop-viewport, .dock');
+    let cx = (br.left - pr.left - phone.clientLeft) + br.width / 2;
+    let cy = (br.top - pr.top - phone.clientTop) + br.height / 2;
+    let w = br.width, h = br.height;
+
+    if (parent) {
+      const s = new DOMMatrix(getComputedStyle(parent).transform).a || 1;
+      if (Math.abs(s - 1) > 0.001) {
+        const sr = parent.getBoundingClientRect();
+        const px = (sr.left - pr.left - phone.clientLeft) + sr.width / 2;
+        const py = (sr.top - pr.top - phone.clientTop) + sr.height / 2;
+        w /= s; h /= s;
+        cx = px + (cx - px) / s;
+        cy = py + (cy - py) / s;
+      }
+    }
+    const fresh = {
+      top: (cy - h / 2) + 'px',
+      left: (cx - w / 2) + 'px',
+      width: w + 'px',
+      height: h + 'px'
+    };
+    if (!tile.closest('.folder-grid') && !phone.classList.contains('is-locked') && !viewport.classList.contains('scaled-back')) {
+      tile._homeRect = fresh;
+    }
+    return { ...fresh, borderRadius: rad };
+  }
+
 
   function freezeCurrentFrame(el) {
     const cs = getComputedStyle(el);
@@ -746,7 +770,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tile.classList.remove('hidden-tile');
       el.remove();
       if (tile._winEl === el) tile._winEl = null;
-    }, 420 * st.speed);
+    }, 530 * st.speed);
   }
 
   const previewOv = mk('div', 'wall-preview-overlay');
@@ -1281,24 +1305,33 @@ addCard(sub, tr.animSpd, [
    if (wEl && wPage === st.curPage) {
      wEl.style.transition = 'none'; wEl.style.opacity = '0';
      lockScr.classList.add('unlocked'); phone.classList.remove('is-locked');
+     setTimeout(cacheHomeRects, 620 * st.speed);
      void phone.offsetWidth;
      const { dx, dy, scale } = getClockToWidgetDelta(wEl);
         clockBox.style.opacity = '1';
         clockBox.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(' + scale + ')';
-        const finishMorph = (e) => {
+                const finishMorph = (e) => {
           if (e && e.target !== clockBox) return;
           clockBox.removeEventListener('transitionend', finishMorph);
           wEl.style.opacity = '1';
           requestAnimationFrame(() => {
-            clockBox.style.transition = 'none'; clockBox.style.opacity = '0'; clockBox.classList.add('unlocked');
-            clockBox.style.transform = ''; clockBox.classList.toggle('vertical', st.lockVert);
-            void clockBox.offsetWidth; clockBox.style.transition = ''; wEl.style.transition = '';
+            clockBox.style.transition = 'none';
+            clockBox.style.opacity = '0';
+            clockBox.classList.add('unlocked');
+            clockBox.style.transform = '';
+            clockBox.classList.toggle('vertical', st.lockVert);
+            void clockBox.offsetWidth;
+            clockBox.style.transition = '';
+            wEl.style.transition = '';
           });
         };
         clockBox.addEventListener('transitionend', finishMorph);
         setTimeout(finishMorph, 560);
       } else {
-        lockScr.classList.add('unlocked'); phone.classList.remove('is-locked'); clockBox.classList.add('unlocked');
+        lockScr.classList.add('unlocked');
+        phone.classList.remove('is-locked');
+        clockBox.classList.add('unlocked');
+        setTimeout(cacheHomeRects, 620 * st.speed);
       }
     };
 
@@ -1356,6 +1389,7 @@ addCard(sub, tr.animSpd, [
   $('btnPowerCancel').onclick = () => pwrMenu.classList.remove('active');
   $('btnPowerOff').onclick = () => { pwrMenu.classList.remove('active'); st.pwr = 'off'; offScr.classList.add('active'); };
   $('btnReboot').onclick = () => { pwrMenu.classList.remove('active'); st.pwr = 'off'; offScr.classList.add('active'); setTimeout(boot, 900); };
+window.addEventListener('resize', cacheHomeRects);
 
   loadState();
   render();

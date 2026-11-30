@@ -1,5 +1,5 @@
 :root {
-  --anim-speed: 1;
+  --anim-speed: 1.25;
   --icon-radius: 18%;
   --spring: cubic-bezier(0.35, 0.57, 0.00, 1.00);
   --bg-win: #ffffff;
@@ -343,13 +343,13 @@ body.dark-theme .status-bar { color: #ffffff; }
   pointer-events: auto;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
   will-change: top, left, width, height, transform;
-  transition: top calc(0.46s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
-              left calc(0.46s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
-              width calc(0.46s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
-              height calc(0.46s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
-              border-radius calc(0.46s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
-              transform calc(0.32s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
-              opacity calc(0.16s * var(--anim-speed)) ease;
+    transition: top calc(0.58s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              left calc(0.58s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              width calc(0.58s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              height calc(0.58s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius calc(0.58s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              transform calc(0.38s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              opacity calc(0.18s * var(--anim-speed)) ease;
 }
 .win-instance.closing { pointer-events: none; }
 .win-morph-cover {
