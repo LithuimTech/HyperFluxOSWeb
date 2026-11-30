@@ -714,12 +714,16 @@ body.dark-theme .widget-clock-date {
   }
   .desktop-viewport { height: calc(100% - 146px); }
   .desktop-page {
-    padding: 6px 12px;
-    grid-template-columns: repeat(4, 64px);
-    grid-template-rows: repeat(7, 62px);
-    justify-content: space-between;
-    row-gap: 4px;
-  }
+  width: 50%;
+  height: 100%;
+  padding: 8px 14px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(7, 74px);
+  justify-items: center;
+  align-content: start;
+  row-gap: 6px;
+}
   .cell-slot, .app-tile { width: 64px; height: 62px; }
   .app-tile.size-2x1 { width: 136px; height: 62px; }
   .app-tile.size-1x2 { width: 64px; height: 128px; }

@@ -638,11 +638,33 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('ccBright').oninput = (e) => $('brightnessOverlay').style.opacity = e.target.value / 100;
 
-  function getExactRect(tile) {
-    const box = tile.querySelector('.tile-box, .folder-box'), br = box.getBoundingClientRect(), pr = phone.getBoundingClientRect();
+    function getExactRect(tile) {
+    const box = tile.querySelector('.tile-box, .folder-box');
+    const br = box.getBoundingClientRect();
+    const pr = phone.getBoundingClientRect();
+    const parentScaled = tile.closest('.scaled-back');
+
+    let left = br.left - pr.left - phone.clientLeft;
+    let top = br.top - pr.top - phone.clientTop;
+    let width = br.width;
+    let height = br.height;
+
+    if (parentScaled) {
+      const s = 0.92;
+      const sr = parentScaled.getBoundingClientRect();
+      const cx = (sr.left - pr.left - phone.clientLeft) + sr.width / 2;
+      const cy = (sr.top - pr.top - phone.clientTop) + sr.height / 2;
+      width = width / s;
+      height = height / s;
+      left = cx + (left - cx) / s;
+      top = cy + (top - cy) / s;
+    }
+
     return {
-      top: (br.top - pr.top - phone.clientTop) + 'px', left: (br.left - pr.left - phone.clientLeft) + 'px',
-      width: br.width + 'px', height: br.height + 'px',
+      top: top + 'px',
+      left: left + 'px',
+      width: width + 'px',
+      height: height + 'px',
       borderRadius: st.animShape === 'linear' ? '18px' : getComputedStyle(box).borderRadius
     };
   }
