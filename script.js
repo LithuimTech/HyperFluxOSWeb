@@ -695,19 +695,34 @@ function cacheHomeRects() {
 
 
   function freezeCurrentFrame(el) {
+    const br = el.getBoundingClientRect();
+    const pr = phone.getBoundingClientRect();
     const cs = getComputedStyle(el);
     el.style.transition = 'none';
-    el.style.top = cs.top; el.style.left = cs.left; el.style.width = cs.width; el.style.height = cs.height;
+    el.style.top = (br.top - pr.top - phone.clientTop) + 'px';
+    el.style.left = (br.left - pr.left - phone.clientLeft) + 'px';
+    el.style.width = br.width + 'px';
+    el.style.height = br.height + 'px';
     el.style.borderRadius = st.animShape === 'linear' ? '20px' : cs.borderRadius;
-    el.style.transform = 'scale(1)';
+    el.style.transform = 'none';
     void el.offsetWidth;
   }
 
-  function openApp(k, tile, inFolder) {
-    if (!st.enhAnim && winLayer.querySelector('.win-instance.closing')) return;
-    if (activeWin && activeWin.tile !== tile) {
-      if (st.enhAnim) closeWin();
-      else return;
+    function openApp(k, tile, inFolder) {
+    if (!st.enhAnim) {
+      winLayer.querySelectorAll('.win-instance').forEach(w => {
+        if (w !== tile._winEl) w.remove();
+      });
+      document.querySelectorAll('.app-tile.hidden-tile').forEach(tEl => {
+        if (tEl !== tile) {
+          clearTimeout(tEl._closeTimer);
+          tEl.classList.remove('hidden-tile');
+          tEl._winEl = null;
+        }
+      });
+      if (activeWin && activeWin.tile !== tile) activeWin = null;
+    } else if (activeWin && activeWin.tile !== tile) {
+      closeWin();
     }
     const rect = getExactRect(tile);
     tile.classList.add('hidden-tile');
@@ -750,7 +765,7 @@ function cacheHomeRects() {
     setContrast(true);
     activeWin = { el: win, tile, rect, inFolder };
   }
-    function closeWin() {
+  function closeWin() {
     if (!activeWin) return;
     const { el, tile, inFolder } = activeWin;
     activeWin = null;
@@ -1237,8 +1252,25 @@ addCard(sub, tr.animSpd, [
   gestZone.addEventListener('pointerup', finishGesture);
   gestZone.addEventListener('pointercancel', () => { drag = false; });
 
-  $('navHome').onclick = $('navBack').onclick = () => { closeWin(); foldOv.classList.remove('active'); };
-  foldOv.onclick = (e) => { if (e.target === foldOv) foldOv.classList.remove('active'); };
+  let ignoreFolderClose = false;
+  const lockFolderClose = () => {
+    ignoreFolderClose = true;
+    setTimeout(() => { ignoreFolderClose = false; }, 350);
+  };
+
+  $('navBack').onclick = $('navHome').onclick = (e) => {
+    e.stopPropagation();
+    if (activeWin) {
+      closeWin();
+    } else {
+      foldOv.classList.remove('active');
+    }
+  };
+  $('navButtons').onclick = (e) => e.stopPropagation();
+  gestZone.onclick = (e) => e.stopPropagation();
+  foldOv.onclick = (e) => {
+    if (e.target === foldOv && !activeWin) foldOv.classList.remove('active');
+  };
   phone.classList.add('is-locked');
 
     function getClockToWidgetDelta(wEl) {
