@@ -1191,10 +1191,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let lastY = 0, lastT = 0, velY = 0;
 
-  gestZone.addEventListener('pointermove', (e) => {
+   gestZone.addEventListener('pointermove', (e) => {
     if (!drag || !activeWin) return;
-    const now = performance.now();
-    const dt = now - lastT;
+    const now = performance.now(), dt = now - lastT;
     if (dt > 0) velY = (lastY - e.clientY) / dt;
     lastY = e.clientY; lastT = now;
 
@@ -1202,14 +1201,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dy > 4) {
       if (!gestMoved) { gestMoved = true; freezeCurrentFrame(activeWin.el); activeWin.el.style.transformOrigin = 'center center'; }
       if (activeWin.budgetGest) {
-        activeWin.el.style.transform = 'translate3d(0, ' + Math.max(0, dy * 0.9) + 'px, 0)';
+        activeWin.el.style.transform = 'translate3d(0, ' + (-dy) + 'px, 0)';
       } else {
-        const progress = Math.min(dy / 300, 1);
-        const scale = 1 - progress * 0.36;
-        // Полноценный 1:1 подброс окна вверх вслед за пальцем
-        activeWin.el.style.transform = 'translate3d(' + (dx * 0.65) + 'px, ' + (-dy * 0.88) + 'px, 0) scale(' + scale + ')';
+        const progress = Math.min(dy / 360, 1);
+        const scale = Math.max(0.45, 1 - (dy / 420) * 0.42);
+        // Полная свобода 1:1 по X и Y без потолка — можно закинуть хоть под самый верх экрана!
+        activeWin.el.style.transform = 'translate3d(' + (dx * 0.85) + 'px, ' + (-dy) + 'px, 0) scale(' + scale + ')';
         if (st.animShape !== 'linear') activeWin.el.style.borderRadius = (20 + progress * 18) + 'px';
-        if (st.enhTex) blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.3));
+        if (st.enhTex) blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.25));
       }
     }
   });
@@ -1221,8 +1220,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (activeWin) {
       if (gestMoved) freezeCurrentFrame(activeWin.el);
       activeWin.el.style.transition = '';
-      // Если подкинули быстрым фликом (velY > 0.45) или протянули вверх > 16px — улетает в иконку!
-      if (dy > 16 || velY > 0.45 || !gestMoved) {
+      if (dy > 16 || velY > 0.4 || !gestMoved) {
         closeWin();
       } else {
         blurLayer.style.opacity = '';
@@ -1231,6 +1229,7 @@ document.addEventListener('DOMContentLoaded', () => {
       velY = 0;
     } else foldOv.classList.remove('active');
   };
+
   gestZone.addEventListener('pointerup', finishGesture);
   gestZone.addEventListener('pointercancel', () => { drag = false; });
 
