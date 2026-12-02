@@ -713,13 +713,12 @@ body.dark-theme .widget-clock-date {
     height: 100%;
     padding: 6px 10px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(7, 62px);
     justify-items: center;
     align-content: start;
     row-gap: 4px;
   }
-
   .cell-slot, .app-tile { width: 64px; height: 62px; }
   .app-tile.size-2x1 { width: 136px; height: 62px; margin-left: 0; }
   .app-tile.size-1x2 { width: 64px; height: 128px; margin-top: 2px; }
