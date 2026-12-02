@@ -390,11 +390,12 @@ document.addEventListener('DOMContentLoaded', () => {
             el.appendChild(box);
             setupTileInteraction(el, { type: 'widget', key: 'clock_w', pIdx, idx, isDesk: true });
           } else if (item.type === 'app') {
-            const sz = st.sizes.get(item.key) || '1x1';
+            const sz = (st.sizes instanceof Map ? st.sizes.get(item.key) : null) || '1x1';
             el = mk('div', 'app-tile size-' + sz);
             el.dataset.appkey = item.key;
-            const box = mk('div', 'tile-box'); renderAppIcon(box, item.key, false);
+            const box = mk('div', 'tile-box');
             el.append(box, mk('span', 'tile-label', appName(item.key)));
+            renderAppIcon(box, item.key, false);
             setupTileInteraction(el, { type: 'app', key: item.key, pIdx, idx, isDesk: true });
           } else {
             el = mk('div', 'app-tile');
@@ -599,33 +600,44 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('ccBright').oninput = (e) => $('brightnessOverlay').style.opacity = e.target.value / 100;
   function cacheHomeRects() {
-    if (phone.classList.contains('is-locked') || viewport.classList.contains('scaled-back')) return;
-    const pr = phone.getBoundingClientRect();
-    phone.querySelectorAll('.app-tile').forEach(tile => {
-      const box = tile.querySelector('.tile-box, .folder-box');
-      if (!box) return;
-      const br = box.getBoundingClientRect();
-      tile._homeRect = { top: (br.top - pr.top - phone.clientTop) + 'px', left: (br.left - pr.left - phone.clientLeft) + 'px', width: br.width + 'px', height: br.height + 'px' };
-    });
+    // Кэш больше не нужен — координаты всегда вычисляются точно без погрешностей анимации
   }
+
+  const getScreenRadius = () => st.budgetMode ? '0px' : Math.max(0, st.frameRadius - st.bezelWidth) + 'px';
+
+  function cacheHomeRects() {}
 
   function getExactRect(tile) {
     const box = tile.querySelector('.tile-box, .folder-box');
-    const linStart = Math.round(Math.max(0, st.frameRadius - st.bezelWidth) * 0.25) + 'px';
+    const linStart = Math.round(Math.max(0, st.frameRadius - st.bezelWidth) * 0.42) + 'px';
     const rad = st.budgetMode ? '0px' : (st.animShape === 'linear' ? linStart : getComputedStyle(box).borderRadius);
-    if (tile._homeRect && !tile.closest('.folder-grid')) return { ...tile._homeRect, borderRadius: rad };
-    const pr = phone.getBoundingClientRect(), br = box.getBoundingClientRect();
+    const pr = phone.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    const parent = tile.closest('.desktop-viewport, .dock');
+
+    let cx = (br.left - pr.left - phone.clientLeft) + br.width / 2;
+    let cy = (br.top - pr.top - phone.clientTop) + br.height / 2;
+    let w = br.width, h = br.height;
+
+    if (parent) {
+      const s = new DOMMatrix(getComputedStyle(parent).transform).a || 1;
+      if (Math.abs(s - 1) > 0.0005) {
+        const sr = parent.getBoundingClientRect();
+        const px = (sr.left - pr.left - phone.clientLeft) + sr.width / 2;
+        const py = (sr.top - pr.top - phone.clientTop) + sr.height / 2;
+        w /= s; h /= s;
+        cx = px + (cx - px) / s;
+        cy = py + (cy - py) / s;
+      }
+    }
     return {
-      top: (br.top - pr.top - phone.clientTop) + 'px',
-      left: (br.left - pr.left - phone.clientLeft) + 'px',
-      width: br.width + 'px',
-      height: br.height + 'px',
+      top: (cy - h / 2) + 'px',
+      left: (cx - w / 2) + 'px',
+      width: w + 'px',
+      height: h + 'px',
       borderRadius: rad
     };
   }
-
-
-  const getScreenRadius = () => st.budgetMode ? '0px' : Math.max(0, st.frameRadius - st.bezelWidth) + 'px';
 
   function freezeCurrentFrame(el) {
     const br = el.getBoundingClientRect(), pr = phone.getBoundingClientRect(), cs = getComputedStyle(el);
@@ -685,13 +697,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!activeWin) return;
     const { el, tile, inFolder, budgetGest } = activeWin;
     activeWin = null;
+    const rect = getExactRect(tile);
+    const realIconRad = st.budgetMode ? '0px' : getComputedStyle(tile.querySelector('.tile-box, .folder-box')).borderRadius;
     el.classList.add('closing');
     freezeCurrentFrame(el);
     blurLayer.style.opacity = ''; blurLayer.classList.remove('active');
     if (!inFolder) { viewport.classList.remove('scaled-back'); dock.classList.remove('scaled-back'); wall.classList.remove('scaled'); }
     setContrast(false);
-    const rect = getExactRect(tile);
-    const realIconRad = st.budgetMode ? '0px' : getComputedStyle(tile.querySelector('.tile-box, .folder-box')).borderRadius;
     const endBox = budgetGest
       ? { top: '100%', left: '0px', width: '100%', height: '100%', borderRadius: '0px' }
       : { top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: realIconRad };
