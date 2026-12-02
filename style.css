@@ -137,21 +137,10 @@ html, body {
 
 /* Задний блюр рабочего стола при открытии приложений */
 .app-blur-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 22;
-  background: rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  opacity: 0;
-  pointer-events: none;
-  /* Долгое, тягучее затухание при выходе */
-  transition: opacity calc(2.00s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
-}
-.app-blur-layer.active {
-  opacity: 1;
-  transition: opacity calc(0.14s * var(--anim-speed)) ease-out;
+  background: rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(28px) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.35) !important;
+  transition: opacity calc(0.36s * var(--anim-speed)) cubic-bezier(0.55, 0, 0.85, 0.3) !important;
 }
 
 
@@ -866,195 +855,244 @@ body.dark-theme .widget-clock-date {
   gap: 10px;
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
-/* === HYPERFLUX OS 1.4 === */
-.tile-box, .mini-app, .win-morph-cover, .set-icon { overflow: hidden; }
+/* === HYPERFLUX OS 1.5 === */
+.tile-box, .mini-app, .win-morph-cover { overflow: hidden; }
 .app-png-icon {
   width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(0);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: translate(-1px, -1.5px) scale(1.08);
 }
-.size-2x1 .app-png-icon, .size-1x2 .app-png-icon, .size-2x2 .app-png-icon {
-  width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+.size-1x2 .app-png-icon, .size-2x1 .app-png-icon, .size-2x2 .app-png-icon {
+  width: 100% !important; height: 100% !important; object-fit: cover;
+  border-radius: 0 !important; transform: translate(0, 0) scale(1.04) !important; box-shadow: none !important;
 }
 .win-morph-cover .app-png-icon {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-  box-shadow: none;
+  width: 100%; height: 100%; object-fit: cover; border-radius: inherit;
+  transform: translate(0, 0) scale(1.04); box-shadow: none;
 }
 
-/* Статус-бар в стиле iOS */
-.status-bar { padding: 0 20px; font-weight: 700; letter-spacing: -0.3px; }
-.camera-cutout {
-  width: 16px; height: 16px; background: #000; border-radius: 50%;
-  box-shadow: inset 0 0 0 2px #18181b, inset 2px 2px 4px rgba(59, 130, 246, 0.45);
+/* Прокачанные Улучшенные материалы (мощный 28px блюр, резкий вход, позднее затухание) */
+/* Прокачанные Улучшенные материалы (мощный 28px блюр, резкий вход, позднее затухание) */
+/* Прокачанные Улучшенные материалы (мощный 28px блюр: резкий вход, позднее плавное затухание) */
+.app-blur-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  background: rgba(0, 0, 0, 0.44) !important;
+  backdrop-filter: blur(28px) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.35) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity calc(0.52s * var(--anim-speed)) ease-out calc(0.14s * var(--anim-speed)) !important;
 }
+.app-blur-layer.active {
+  opacity: 1 !important;
+  transition: opacity calc(0.10s * var(--anim-speed)) ease-out !important;
+}
+
+/* Динамичный стиль: вход 0.48s, выход 0.58s */
+.win-instance {
+  transition: top calc(0.48s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              left calc(0.48s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              width calc(0.48s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              height calc(0.48s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius calc(0.48s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              transform calc(0.34s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+              opacity calc(0.14s * var(--anim-speed)) ease !important;
+}
+.win-instance.closing {
+  transition: top calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              left calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              width calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              height calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              border-radius calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              transform calc(0.38s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              opacity calc(0.18s * var(--anim-speed)) ease !important;
+}
+
+/* Линейный стиль: пропорциональные углы по форме экрана телефона на всём пути полёта */
+body.linear-anim .win-instance,
+/* Линейный стиль: летит по форме телефона, а в самые последние 120мс мягко принимает форму иконки */
+body.linear-anim .win-instance.closing {
+  transition: top calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              left calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              width calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              height calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              border-radius calc(0.14s * var(--anim-speed)) ease-out calc(0.42s * var(--anim-speed)),
+              transform calc(0.38s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
+              opacity calc(0.18s * var(--anim-speed)) ease !important;
+}
+
+/* РЕЖИМ БЮДЖЕТКИ */
+body.budget-mode .dock, body.budget-mode .folder-box, body.budget-mode .folder-overlay,
+body.budget-mode .control-center, body.budget-mode .app-blur-layer, body.budget-mode .fp-zone {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+body.budget-mode .dock { background: rgba(28, 28, 32, 0.82); }
+body.budget-mode .control-center, body.budget-mode .folder-overlay { background: rgba(0, 0, 0, 0.84); }
+body.budget-mode .desktop-track { transition: transform 0.24s linear !important; }
+body.budget-mode .win-instance, body.budget-mode .win-instance.closing {
+  border-radius: 0px !important;
+  transition: top 0.22s linear, left 0.22s linear, width 0.22s linear, height 0.22s linear, transform 0.2s linear, opacity 0.14s linear !important;
+}
+body.budget-mode .win-morph-cover { display: none !important; }
+
+/* Настройки OriginOS (без цветных фонов на значках) + Визуализации */
+.set-icon { background: transparent !important; color: var(--text-win) !important; width: 26px; height: 26px; opacity: 0.85; }
+.vis-stage {
+  width: 100%; height: 136px; border-radius: 18px; margin-bottom: 12px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(128, 128, 128, 0.22); box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+.vis-icons-row { display: flex; gap: 12px; align-items: center; justify-content: center; }
+.vis-mini-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.vis-mini-box {
+  width: 48px; height: 48px; border-radius: var(--icon-radius); display: flex; align-items: center;
+  justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); overflow: hidden; transition: 0.25s;
+}
+.vis-mini-lbl { font-size: 9px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+.color-picker-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px;
+  background: rgba(128,128,128,0.18); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.color-picker-btn input[type="color"] { width: 22px; height: 22px; border: none; background: none; cursor: pointer; padding: 0; }
+.lock-clock-box.has-glow #lockH, .lock-clock-box.has-glow #lockM { text-shadow: 0 0 22px currentColor, 0 0 42px currentColor; }
+.widget-clock-box.has-glow .w-hour, .widget-clock-box.has-glow .w-min { text-shadow: 0 0 18px currentColor, 0 0 34px currentColor; }
+.widget-clock-box.glass-bg {
+  background: rgba(255, 255, 255, 0.22); backdrop-filter: blur(14px);
+  border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.status-bar { padding: 0 20px; font-weight: 700; letter-spacing: -0.3px; }
+.camera-cutout { width: 16px; height: 16px; background: #000; border-radius: 50%; box-shadow: inset 0 0 0 2px #18181b, inset 2px 2px 4px rgba(59, 130, 246, 0.45); }
 .ios-status-right { display: flex; align-items: center; gap: 5px; }
 .ios-sig { display: flex; align-items: flex-end; gap: 1.5px; height: 10px; }
 .ios-sig span { width: 2.5px; background: currentColor; border-radius: 1px; }
-.ios-sig span:nth-child(1) { height: 4px; }
-.ios-sig span:nth-child(2) { height: 6px; }
-.ios-sig span:nth-child(3) { height: 8px; }
-.ios-sig span:nth-child(4) { height: 10px; }
-.ios-bat {
-  position: relative; width: 24px; height: 12px; border: 1.5px solid currentColor;
-  border-radius: 3.5px; padding: 1px; display: flex; align-items: center; justify-content: center;
-}
-.ios-bat::after {
-  content: ""; position: absolute; right: -3.5px; top: 3px; width: 1.5px; height: 4px;
-  background: currentColor; border-radius: 0 1px 1px 0;
-}
-.ios-bat-fill {
-  position: absolute; left: 1px; top: 1px; bottom: 1px; width: 82%;
-  background: currentColor; border-radius: 1.5px; opacity: 0.25;
-}
+.ios-sig span:nth-child(1) { height: 4px; } .ios-sig span:nth-child(2) { height: 6px; } .ios-sig span:nth-child(3) { height: 8px; } .ios-sig span:nth-child(4) { height: 10px; }
+.ios-bat { position: relative; width: 24px; height: 12px; border: 1.5px solid currentColor; border-radius: 3.5px; padding: 1px; display: flex; align-items: center; justify-content: center; }
+.ios-bat::after { content: ""; position: absolute; right: -3.5px; top: 3px; width: 1.5px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+.ios-bat-fill { position: absolute; left: 1px; top: 1px; bottom: 1px; width: 82%; background: currentColor; border-radius: 1.5px; opacity: 0.25; }
 .ios-bat-num { position: relative; z-index: 2; font-size: 8.5px; font-weight: 800; line-height: 1; }
-/* Чёткость для Затмения и Сияния */
-.wallpaper-orb { filter: blur(6px) !important; }
-.wallpaper-orb.orb-2 { filter: blur(3px) !important; }
+
+.pin-overlay {
+  position: absolute; inset: 0; z-index: 60; background: rgba(12, 12, 16, 0.88);
+  backdrop-filter: blur(20px); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 18px; opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
+}
+.pin-overlay.active { opacity: 1; pointer-events: auto; }
+.pin-dots { display: flex; gap: 12px; }
+.pin-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; transition: 0.2s; }
+.pin-dot.filled { background: #fff; transform: scale(1.15); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 62px); gap: 12px; }
+.pin-key { width: 62px; height: 62px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
+.pin-key:active { background: rgba(255,255,255,0.35); }
+
+.wallpaper-stripes.is-static { transition: none !important; transform: rotate(38deg) scale(1.04) !important; }
+.wallpaper-orb { filter: blur(6px) !important; } .wallpaper-orb.orb-2 { filter: blur(3px) !important; }
 .wallpaper-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
-.aurora-wave {
-  position: absolute; width: 180%; height: 130px; left: -40%; filter: blur(10px); border-radius: 50%;
-  transition: transform calc(1.15s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
-}
+.aurora-wave { position: absolute; width: 180%; height: 130px; left: -40%; filter: blur(10px); border-radius: 50%; transition: transform calc(1.15s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1); }
 .aurora-w1 { top: 45%; } .aurora-w2 { top: 58%; opacity: 0.9; }
-.phone-frame.state-aod .aurora-w1 { transform: translateY(110px) rotate(0deg) scaleX(0.9); }
-.phone-frame.state-aod .aurora-w2 { transform: translateY(120px) rotate(0deg) scaleX(0.85); }
-.phone-frame.state-lock .aurora-w1 { transform: translateY(-20px) rotate(-14deg) scaleX(1.05); }
-.phone-frame.state-lock .aurora-w2 { transform: translateY(10px) rotate(12deg) scaleX(1.08); }
-.phone-frame.state-home .aurora-w1 { transform: translateY(-130px) rotate(24deg) scaleX(1.15); }
-.phone-frame.state-home .aurora-w2 { transform: translateY(-90px) rotate(-22deg) scaleX(1.12); }
+.phone-frame.state-aod .aurora-w1 { transform: translateY(110px) scaleX(0.9); } .phone-frame.state-aod .aurora-w2 { transform: translateY(120px) scaleX(0.85); }
+.phone-frame.state-lock .aurora-w1 { transform: translateY(-20px) rotate(-14deg) scaleX(1.05); } .phone-frame.state-lock .aurora-w2 { transform: translateY(10px) rotate(12deg) scaleX(1.08); }
+.phone-frame.state-home .aurora-w1 { transform: translateY(-130px) rotate(24deg) scaleX(1.15); } .phone-frame.state-home .aurora-w2 { transform: translateY(-90px) rotate(-22deg) scaleX(1.12); }
 
-/* Универсальный чёткий 4-элементный движок (Геометрия 3D / Стекло / Космос / Волны / Кольца) */
 .sw-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
-.sw-el {
-  position: absolute; top: 50%; left: 50%;
-  transition: transform calc(1.15s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-/* 1. Геометрия 3D (Куб, Пирамида, Сфера, Призма) */
+.sw-el { position: absolute; top: 50%; left: 50%; transition: transform calc(1.15s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1); }
+.mini-geo { position: absolute; width: 22px; height: 22px; }
 .mode-geo .geo-cube { width: 86px; height: 86px; border-radius: 18px; box-shadow: 0 16px 32px rgba(0,0,0,0.18), inset 2px 2px 6px rgba(255,255,255,0.65); }
-.mode-geo .geo-pyr { width: 96px; height: 88px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); filter: drop-shadow(0 14px 20px rgba(0,0,0,0.18)); }
+.mode-geo .geo-pyr { width: 96px; height: 88px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
 .mode-geo .geo-sph { width: 82px; height: 82px; border-radius: 50%; box-shadow: 0 16px 30px rgba(0,0,0,0.18), inset -10px -10px 20px rgba(0,0,0,0.22), inset 8px 8px 16px rgba(255,255,255,0.75); }
-.mode-geo .geo-pri { width: 74px; height: 104px; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); filter: drop-shadow(0 14px 22px rgba(0,0,0,0.18)); }
-/* AOD: Укомплектованы в 1 кучку по центру */
-.phone-frame.state-aod .mode-geo .e1 { transform: translate(-82%, -82%) rotate(-12deg) scale(0.85); }
-.phone-frame.state-aod .mode-geo .e2 { transform: translate(-12%, -85%) rotate(10deg) scale(0.85); }
-.phone-frame.state-aod .mode-geo .e3 { transform: translate(-80%, -15%) rotate(15deg) scale(0.85); }
-.phone-frame.state-aod .mode-geo .e4 { transform: translate(-14%, -12%) rotate(-8deg) scale(0.85); }
-/* Блокировка: Кучка разлетается по углам экрана */
-.phone-frame.state-lock .mode-geo .e1 { transform: translate(-175%, -260%) rotate(28deg) scale(1.08); }
-.phone-frame.state-lock .mode-geo .e2 { transform: translate(75%, -250%) rotate(-24deg) scale(1.05); }
-.phone-frame.state-lock .mode-geo .e3 { transform: translate(-170%, 160%) rotate(-32deg) scale(1.1); }
-.phone-frame.state-lock .mode-geo .e4 { transform: translate(85%, 165%) rotate(22deg) scale(1.06); }
-/* Рабочий стол: Меняются местами по диагонали */
-.phone-frame.state-home .mode-geo .e1 { transform: translate(75%, 165%) rotate(-35deg) scale(1.12); }
-.phone-frame.state-home .mode-geo .e2 { transform: translate(-170%, 160%) rotate(30deg) scale(1.08); }
-.phone-frame.state-home .mode-geo .e3 { transform: translate(78%, -255%) rotate(24deg) scale(1.06); }
-.phone-frame.state-home .mode-geo .e4 { transform: translate(-175%, -250%) rotate(-26deg) scale(1.1); }
-/* 2. Жидкое стекло (Чёткие грани) */
-.mode-prism .sw-el { width: 210px; height: 210px; border-radius: 34px; border: 1.5px solid rgba(255,255,255,0.45); box-shadow: 0 20px 45px rgba(0,0,0,0.22); backdrop-filter: blur(8px); }
-.phone-frame.state-aod .mode-prism .e1 { transform: translate(-50%, -50%) rotate(45deg) scale(0.75); }
-.phone-frame.state-aod .mode-prism .e2 { transform: translate(-50%, -50%) rotate(45deg) scale(0.65); }
-.phone-frame.state-lock .mode-prism .e1 { transform: translate(-85%, -95%) rotate(25deg) scale(1.05); }
-.phone-frame.state-lock .mode-prism .e2 { transform: translate(-15%, -10%) rotate(65deg) scale(1.05); }
-.phone-frame.state-home .mode-prism .e1 { transform: translate(-15%, -95%) rotate(-25deg) scale(1.15); }
-.phone-frame.state-home .mode-prism .e2 { transform: translate(-85%, -5%) rotate(-65deg) scale(1.15); }
+.mode-geo .geo-pri { width: 74px; height: 104px; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+.mode-geo .geo-tor { width: 64px; height: 64px; border-radius: 50%; border: 14px solid currentColor; background: transparent !important; }
+.mode-geo .geo-oct { width: 58px; height: 58px; clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+.mode-geo .geo-cyl { width: 52px; height: 74px; border-radius: 26px; }
+.mode-geo .geo-cone { width: 66px; height: 70px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border-radius: 50%; }
+.phone-frame.state-aod .mode-geo .e1 { transform: translate(-82%, -82%) rotate(-12deg) scale(0.85); } .phone-frame.state-aod .mode-geo .e2 { transform: translate(-12%, -85%) rotate(10deg) scale(0.85); }
+.phone-frame.state-aod .mode-geo .e3 { transform: translate(-80%, -15%) rotate(15deg) scale(0.85); } .phone-frame.state-aod .mode-geo .e4 { transform: translate(-14%, -12%) rotate(-8deg) scale(0.85); }
+.phone-frame.state-aod .mode-geo .e5 { transform: translate(-115%, -45%) rotate(22deg) scale(0.8); } .phone-frame.state-aod .mode-geo .e6 { transform: translate(25%, -48%) rotate(-18deg) scale(0.8); }
+.phone-frame.state-aod .mode-geo .e7 { transform: translate(-48%, -122%) rotate(14deg) scale(0.8); } .phone-frame.state-aod .mode-geo .e8 { transform: translate(-45%, 24%) rotate(-20deg) scale(0.8); }
+.phone-frame.state-lock .mode-geo .e1 { transform: translate(-175%, -260%) rotate(28deg) scale(1.08); } .phone-frame.state-lock .mode-geo .e2 { transform: translate(75%, -250%) rotate(-24deg) scale(1.05); }
+.phone-frame.state-lock .mode-geo .e3 { transform: translate(-170%, 160%) rotate(-32deg) scale(1.1); } .phone-frame.state-lock .mode-geo .e4 { transform: translate(85%, 165%) rotate(22deg) scale(1.06); }
+.phone-frame.state-lock .mode-geo .e5 { transform: translate(-210%, -45%) rotate(-28deg) scale(1.05); } .phone-frame.state-lock .mode-geo .e6 { transform: translate(115%, -35%) rotate(32deg) scale(1.05); }
+.phone-frame.state-lock .mode-geo .e7 { transform: translate(-45%, -340%) rotate(-18deg) scale(1); } .phone-frame.state-lock .mode-geo .e8 { transform: translate(-50%, 250%) rotate(25deg) scale(1.04); }
+.phone-frame.state-home .mode-geo .e1 { transform: translate(75%, 165%) rotate(-35deg) scale(1.12); } .phone-frame.state-home .mode-geo .e2 { transform: translate(-170%, 160%) rotate(30deg) scale(1.08); }
+.phone-frame.state-home .mode-geo .e3 { transform: translate(78%, -255%) rotate(24deg) scale(1.06); } .phone-frame.state-home .mode-geo .e4 { transform: translate(-175%, -250%) rotate(-26deg) scale(1.1); }
+.phone-frame.state-home .mode-geo .e5 { transform: translate(115%, -35%) rotate(35deg) scale(1.08); } .phone-frame.state-home .mode-geo .e6 { transform: translate(-210%, -45%) rotate(-30deg) scale(1.08); }
+.phone-frame.state-home .mode-geo .e7 { transform: translate(-50%, 250%) rotate(22deg) scale(1.04); } .phone-frame.state-home .mode-geo .e8 { transform: translate(-45%, -340%) rotate(-24deg) scale(1.06); }
 
-/* 3. Глубокая туманность (Чёткое ядро + звёздное кольцо) */
-.mode-nebula .e1 { width: 220px; height: 220px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); box-shadow: 0 0 35px currentColor, inset 0 0 28px currentColor; }
-.mode-nebula .e2 { width: 90px; height: 90px; border-radius: 50%; box-shadow: 0 0 24px #fff; }
-.mode-nebula .e3 { width: 320px; height: 320px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,0.35); }
-.phone-frame.state-aod .mode-nebula .e1 { transform: translate(-50%, -15%) scale(0.8); }
-.phone-frame.state-aod .mode-nebula .e2 { transform: translate(-50%, -15%) scale(0.75); }
-.phone-frame.state-aod .mode-nebula .e3 { transform: translate(-50%, -15%) rotate(0deg) scale(0.7); }
-.phone-frame.state-lock .mode-nebula .e1 { transform: translate(-50%, -55%) scale(1.05); }
-.phone-frame.state-lock .mode-nebula .e2 { transform: translate(-50%, -55%) scale(1); }
-.phone-frame.state-lock .mode-nebula .e3 { transform: translate(-50%, -55%) rotate(45deg) scale(1.05); }
-.phone-frame.state-home .mode-nebula .e1 { transform: translate(-15%, -95%) scale(1.25); }
-.phone-frame.state-home .mode-nebula .e2 { transform: translate(-15%, -95%) scale(1.15); }
-.phone-frame.state-home .mode-nebula .e3 { transform: translate(-15%, -95%) rotate(110deg) scale(1.2); }
+.mode-prism .sw-el { width: 210px; height: 210px; border-radius: 34px; border: 1.5px solid rgba(255,255,255,0.45); box-shadow: 0 20px 45px rgba(0,0,0,0.22); }
+.phone-frame.state-aod .mode-prism .e1 { transform: translate(-50%, -50%) rotate(45deg) scale(0.75); } .phone-frame.state-aod .mode-prism .e2 { transform: translate(-50%, -50%) rotate(45deg) scale(0.65); }
+.phone-frame.state-lock .mode-prism .e1 { transform: translate(-85%, -95%) rotate(25deg) scale(1.05); } .phone-frame.state-lock .mode-prism .e2 { transform: translate(-15%, -10%) rotate(65deg) scale(1.05); }
+.phone-frame.state-home .mode-prism .e1 { transform: translate(-15%, -95%) rotate(-25deg) scale(1.15); } .phone-frame.state-home .mode-prism .e2 { transform: translate(-85%, -5%) rotate(-65deg) scale(1.15); }
 
-/* 4. Хроматические волны и 5. Квантовые кольца */
+.mode-nebula .e1 { width: 220px; height: 220px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); box-shadow: 0 0 35px currentColor; }
+.mode-nebula .e2 { width: 90px; height: 90px; border-radius: 50%; box-shadow: 0 0 24px #fff; } .mode-nebula .e3 { width: 320px; height: 320px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,0.35); }
+.phone-frame.state-aod .mode-nebula .e1, .phone-frame.state-aod .mode-nebula .e2 { transform: translate(-50%, -15%) scale(0.78); } .phone-frame.state-aod .mode-nebula .e3 { transform: translate(-50%, -15%) scale(0.7); }
+.phone-frame.state-lock .mode-nebula .e1, .phone-frame.state-lock .mode-nebula .e2 { transform: translate(-50%, -55%) scale(1.05); } .phone-frame.state-lock .mode-nebula .e3 { transform: translate(-50%, -55%) rotate(45deg) scale(1.05); }
+.phone-frame.state-home .mode-nebula .e1, .phone-frame.state-home .mode-nebula .e2 { transform: translate(-15%, -95%) scale(1.2); } .phone-frame.state-home .mode-nebula .e3 { transform: translate(-15%, -95%) rotate(110deg) scale(1.2); }
+
 .mode-waves .sw-el { width: 520px; height: 260px; border-radius: 44%; box-shadow: 0 -14px 34px rgba(0,0,0,0.22); }
-.phone-frame.state-aod .mode-waves .e1 { transform: translate(-50%, 10%) rotate(-6deg); }
-.phone-frame.state-aod .mode-waves .e2 { transform: translate(-50%, 35%) rotate(6deg); }
-.phone-frame.state-lock .mode-waves .e1 { transform: translate(-55%, -35%) rotate(-18deg); }
-.phone-frame.state-lock .mode-waves .e2 { transform: translate(-45%, -5%) rotate(14deg); }
-.phone-frame.state-home .mode-waves .e1 { transform: translate(-45%, -75%) rotate(22deg); }
-.phone-frame.state-home .mode-waves .e2 { transform: translate(-55%, -40%) rotate(-18deg); }
+.phone-frame.state-aod .mode-waves .e1 { transform: translate(-50%, 10%) rotate(-6deg); } .phone-frame.state-aod .mode-waves .e2 { transform: translate(-50%, 35%) rotate(6deg); }
+.phone-frame.state-lock .mode-waves .e1 { transform: translate(-55%, -35%) rotate(-18deg); } .phone-frame.state-lock .mode-waves .e2 { transform: translate(-45%, -5%) rotate(14deg); }
+.phone-frame.state-home .mode-waves .e1 { transform: translate(-45%, -75%) rotate(22deg); } .phone-frame.state-home .mode-waves .e2 { transform: translate(-55%, -40%) rotate(-18deg); }
 
 .mode-rings .sw-el { border-radius: 50%; border: 3px solid currentColor; background: transparent !important; box-shadow: 0 0 18px currentColor; }
 .mode-rings .e1 { width: 140px; height: 140px; } .mode-rings .e2 { width: 230px; height: 230px; } .mode-rings .e3 { width: 320px; height: 320px; }
-.phone-frame.state-aod .mode-rings .sw-el { transform: translate(-50%, -50%) scale(0.65); }
-.phone-frame.state-lock .mode-rings .sw-el { transform: translate(-50%, -50%) scale(1); }
-.phone-frame.state-home .mode-rings .e1 { transform: translate(-85%, -95%) scale(1.15); }
-.phone-frame.state-home .mode-rings .e2 { transform: translate(-75%, -85%) scale(1.15); }
-.phone-frame.state-home .mode-rings .e3 { transform: translate(-65%, -75%) scale(1.15); }
+.phone-frame.state-aod .mode-rings .sw-el { transform: translate(-50%, -50%) scale(0.65); } .phone-frame.state-lock .mode-rings .sw-el { transform: translate(-50%, -50%) scale(1); }
+.phone-frame.state-home .mode-rings .e1 { transform: translate(-85%, -95%) scale(1.15); } .phone-frame.state-home .mode-rings .e2 { transform: translate(-75%, -85%) scale(1.15); } .phone-frame.state-home .mode-rings .e3 { transform: translate(-65%, -75%) scale(1.15); }
 
-/* Сканер отпечатка (вкл. жирный вихрь) + Анимации разблокировки */
+/* 9. Солнечная система и 10. Монолит */
+.mode-orbit .e1 { width: 110px; height: 110px; border-radius: 50%; box-shadow: 0 0 36px currentColor; }
+.mode-orbit .e2 { width: 38px; height: 38px; border-radius: 50%; } .mode-orbit .e3 { width: 52px; height: 52px; border-radius: 50%; } .mode-orbit .e4 { width: 28px; height: 28px; border-radius: 50%; }
+.phone-frame.state-aod .mode-orbit .e1 { transform: translate(-50%, -50%) scale(0.8); } .phone-frame.state-aod .mode-orbit .e2 { transform: translate(-180%, -50%); }
+.phone-frame.state-aod .mode-orbit .e3 { transform: translate(110%, -50%); } .phone-frame.state-aod .mode-orbit .e4 { transform: translate(-50%, 160%); }
+.phone-frame.state-lock .mode-orbit .e1 { transform: translate(-50%, -50%) scale(1); } .phone-frame.state-lock .mode-orbit .e2 { transform: translate(-240%, -320%); }
+.phone-frame.state-lock .mode-orbit .e3 { transform: translate(140%, 190%); } .phone-frame.state-lock .mode-orbit .e4 { transform: translate(160%, -260%); }
+.phone-frame.state-home .mode-orbit .e1 { transform: translate(-90%, -140%) scale(1.12); } .phone-frame.state-home .mode-orbit .e2 { transform: translate(130%, -340%); }
+.phone-frame.state-home .mode-orbit .e3 { transform: translate(-220%, 180%); } .phone-frame.state-home .mode-orbit .e4 { transform: translate(120%, 240%); }
+
+.mode-mono .sw-el { width: 64px; height: 340px; border-radius: 18px; border: 1.5px solid rgba(255,255,255,0.4); box-shadow: 0 18px 40px rgba(0,0,0,0.3); }
+.phone-frame.state-aod .mode-mono .e1 { transform: translate(-170%, -50%) scaleY(0.85); } .phone-frame.state-aod .mode-mono .e2 { transform: translate(-50%, -50%) scaleY(0.95); } .phone-frame.state-aod .mode-mono .e3 { transform: translate(70%, -50%) scaleY(0.85); }
+.phone-frame.state-lock .mode-mono .e1 { transform: translate(-190%, -65%) rotate(-8deg); } .phone-frame.state-lock .mode-mono .e2 { transform: translate(-50%, -50%) rotate(0deg); } .phone-frame.state-lock .mode-mono .e3 { transform: translate(90%, -35%) rotate(8deg); }
+.phone-frame.state-home .mode-mono .e1 { transform: translate(-210%, -35%) rotate(14deg) scaleY(1.1); } .phone-frame.state-home .mode-mono .e2 { transform: translate(-50%, -55%) rotate(-6deg) scaleY(1.15); } .phone-frame.state-home .mode-mono .e3 { transform: translate(110%, -65%) rotate(-14deg) scaleY(1.1); }
+
+/* Сканер отпечатка + разблокировка */
 .fp-zone { position: relative; overflow: visible !important; }
 .fp-fx-ring { position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; opacity: 0; }
 @keyframes fpCyber { 0% { transform: scale(0.7); opacity: 0.95; box-shadow: 0 0 0 3px #06b6d4, 0 0 24px #22d3ee; } 100% { transform: scale(1.75); opacity: 0; } }
 @keyframes fpSolar { 0% { transform: scale(0.75); opacity: 0.95; box-shadow: 0 0 0 4px #f59e0b, 0 0 28px #ef4444; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* 5-слойный Квантовый вихрь */
+.fp-fx-sub { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; }
+.fp-fx-sub.s1 { inset: -6px; }
+.fp-fx-sub.s2 { inset: 2px; }
+.fp-fx-sub.s3 { inset: 10px; }
+.fp-fx-sub.s4 { inset: 18px; }
+
 @keyframes fpQuantum {
-  0% { transform: scale(1.75) rotate(0deg); opacity: 1; border: 4px dashed #a855f7; box-shadow: 0 0 22px #a855f7, inset 0 0 16px #ec4899; }
-  100% { transform: scale(0.82) rotate(135deg); opacity: 0; border: 5px solid #ec4899; box-shadow: 0 0 36px #ec4899, inset 0 0 24px #a855f7; }
+  0% { transform: scale(1.85) rotate(0deg); opacity: 1; border: 3.5px dashed #a855f7; box-shadow: 0 0 22px #a855f7; }
+  100% { transform: scale(0.85) rotate(160deg); opacity: 0; border: 4px solid #ec4899; box-shadow: 0 0 32px #ec4899; }
 }
+@keyframes fpVortexCW {
+  0% { transform: scale(1.65) rotate(0deg); opacity: 0.95; border: 3px dashed #ec4899; }
+  100% { transform: scale(0.65) rotate(240deg); opacity: 0; border: 3px solid #38bdf8; }
+}
+@keyframes fpVortexCCW {
+  0% { transform: scale(1.5) rotate(0deg); opacity: 0.95; border: 2.5px dotted #22d3ee; }
+  100% { transform: scale(0.45) rotate(-280deg); opacity: 0; border: 3px solid #a855f7; }
+}
+
 .fp-zone.fx-cyber .fp-fx-ring { animation: fpCyber 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .fp-zone.fx-solar .fp-fx-ring { animation: fpSolar 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.fp-zone.fx-quantum .fp-fx-ring { animation: fpQuantum 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.fp-zone.fx-quantum .fp-fx-ring { animation: fpQuantum 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.fp-zone.fx-quantum .fp-fx-sub.s1 { animation: fpVortexCW 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards; }
+.fp-zone.fx-quantum .fp-fx-sub.s2 { animation: fpVortexCCW 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards; }
+.fp-zone.fx-quantum .fp-fx-sub.s3 { animation: fpVortexCW 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards; }
+.fp-zone.fx-quantum .fp-fx-sub.s4 { animation: fpVortexCCW 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards; }
 
 @keyframes unlockCascade { 0% { opacity: 0; transform: translateY(34px) scale(0.86); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes unlockZoom { 0% { opacity: 0; transform: scale(0.62); } 70% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
 .desktop-viewport.unlock-cascade .app-tile:not(.size-4x2):not(.size-2x3) { animation: unlockCascade calc(0.46s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--row-idx, 0) * 32ms); }
 .desktop-viewport.unlock-zoom .app-tile:not(.size-4x2):not(.size-2x3) { animation: unlockZoom calc(0.44s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.mini-geo { position: absolute; width: 22px; height: 22px; }
-/* Дополнительные 4 фигуры для Геометрии 3D (итого 8 фигур) */
-.mode-geo .geo-tor { width: 64px; height: 64px; border-radius: 50%; border: 14px solid currentColor; background: transparent !important; box-shadow: 0 12px 24px rgba(0,0,0,0.16), inset 0 4px 10px rgba(0,0,0,0.2); }
-.mode-geo .geo-oct { width: 58px; height: 58px; clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); filter: drop-shadow(0 12px 18px rgba(0,0,0,0.18)); }
-.mode-geo .geo-cyl { width: 52px; height: 74px; border-radius: 26px; box-shadow: 0 14px 24px rgba(0,0,0,0.18), inset 6px 6px 12px rgba(255,255,255,0.65); }
-.mode-geo .geo-cone { width: 66px; height: 70px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border-radius: 50%; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.18)); }
-
-/* AOD: Собраны в общий центральный кластер */
-.phone-frame.state-aod .mode-geo .e5 { transform: translate(-115%, -45%) rotate(22deg) scale(0.8); }
-.phone-frame.state-aod .mode-geo .e6 { transform: translate(25%, -48%) rotate(-18deg) scale(0.8); }
-.phone-frame.state-aod .mode-geo .e7 { transform: translate(-48%, -122%) rotate(14deg) scale(0.8); }
-.phone-frame.state-aod .mode-geo .e8 { transform: translate(-45%, 24%) rotate(-20deg) scale(0.8); }
-
-/* Блокировка: Разлетаются по среднему радиусу */
-.phone-frame.state-lock .mode-geo .e5 { transform: translate(-210%, -45%) rotate(-28deg) scale(1.05); }
-.phone-frame.state-lock .mode-geo .e6 { transform: translate(115%, -35%) rotate(32deg) scale(1.05); }
-.phone-frame.state-lock .mode-geo .e7 { transform: translate(-45%, -340%) rotate(-18deg) scale(1); }
-.phone-frame.state-lock .mode-geo .e8 { transform: translate(-50%, 250%) rotate(25deg) scale(1.04); }
-
-/* Рабочий стол: Меняются местами */
-.phone-frame.state-home .mode-geo .e5 { transform: translate(115%, -35%) rotate(35deg) scale(1.08); }
-.phone-frame.state-home .mode-geo .e6 { transform: translate(-210%, -45%) rotate(-30deg) scale(1.08); }
-.phone-frame.state-home .mode-geo .e7 { transform: translate(-50%, 250%) rotate(22deg) scale(1.04); }
-.phone-frame.state-home .mode-geo .e8 { transform: translate(-45%, -340%) rotate(-24deg) scale(1.06); }
-.app-png-icon {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: translate(-1px, -1.5px) scale(1.08);
-}
-/* На больших плитках PNG-картинка крупно заполняет весь блок */
-.size-1x2 .app-png-icon,
-.size-2x1 .app-png-icon,
-.size-2x2 .app-png-icon {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover;
-  border-radius: 0 !important;
-  transform: translate(0, 0) scale(1.04) !important;
-  box-shadow: none !important;
-}
 
 
 
