@@ -1189,18 +1189,27 @@ document.addEventListener('DOMContentLoaded', () => {
     gestZone.setPointerCapture(e.pointerId);
   });
 
+  let lastY = 0, lastT = 0, velY = 0;
+
   gestZone.addEventListener('pointermove', (e) => {
     if (!drag || !activeWin) return;
+    const now = performance.now();
+    const dt = now - lastT;
+    if (dt > 0) velY = (lastY - e.clientY) / dt;
+    lastY = e.clientY; lastT = now;
+
     const dy = sy - e.clientY, dx = e.clientX - sx;
-    if (dy > 6) {
+    if (dy > 4) {
       if (!gestMoved) { gestMoved = true; freezeCurrentFrame(activeWin.el); activeWin.el.style.transformOrigin = 'center center'; }
       if (activeWin.budgetGest) {
-        activeWin.el.style.transform = 'translate3d(0, ' + Math.max(0, dy * 0.75) + 'px, 0)';
+        activeWin.el.style.transform = 'translate3d(0, ' + Math.max(0, dy * 0.9) + 'px, 0)';
       } else {
-        const progress = Math.min(dy / 380, 1), scale = 1 - progress * 0.34;
-        activeWin.el.style.transform = 'translate3d(' + (dx * 0.45) + 'px, ' + (-dy * 0.52) + 'px, 0) scale(' + scale + ')';
-        if (st.animShape !== 'linear') activeWin.el.style.borderRadius = (20 + progress * 16) + 'px';
-        if (st.enhTex) blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.4));
+        const progress = Math.min(dy / 300, 1);
+        const scale = 1 - progress * 0.36;
+        // Полноценный 1:1 подброс окна вверх вслед за пальцем
+        activeWin.el.style.transform = 'translate3d(' + (dx * 0.65) + 'px, ' + (-dy * 0.88) + 'px, 0) scale(' + scale + ')';
+        if (st.animShape !== 'linear') activeWin.el.style.borderRadius = (20 + progress * 18) + 'px';
+        if (st.enhTex) blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.3));
       }
     }
   });
@@ -1212,8 +1221,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (activeWin) {
       if (gestMoved) freezeCurrentFrame(activeWin.el);
       activeWin.el.style.transition = '';
-      if (dy > 18 || !gestMoved) closeWin();
-      else { blurLayer.style.opacity = ''; Object.assign(activeWin.el.style, { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: st.budgetMode ? '0px' : '20px', transform: 'none' }); }
+      // Если подкинули быстрым фликом (velY > 0.45) или протянули вверх > 16px — улетает в иконку!
+      if (dy > 16 || velY > 0.45 || !gestMoved) {
+        closeWin();
+      } else {
+        blurLayer.style.opacity = '';
+        Object.assign(activeWin.el.style, { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: getScreenRadius(), transform: 'none' });
+      }
+      velY = 0;
     } else foldOv.classList.remove('active');
   };
   gestZone.addEventListener('pointerup', finishGesture);
