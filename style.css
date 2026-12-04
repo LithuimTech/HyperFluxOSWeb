@@ -1118,6 +1118,7 @@ body.budget-mode .win-morph-cover { display: none !important; }
 .desktop-viewport.unlock-zoom .app-tile:not(.size-4x2):not(.size-2x3) { animation: unlockZoom calc(0.44s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 /* === HYPERFLUX OS 1.6 === */
 /* Фикс больших плиток и сетки */
+/* Фикс больших плиток и сетки */
 .app-tile.size-2x1 .tile-box { width: 148px !important; height: 56px !important; }
 .app-tile.size-1x2 .tile-box { width: 56px !important; height: 138px !important; }
 .app-tile.size-2x2 .tile-box { width: 148px !important; height: 138px !important; }
