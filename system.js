@@ -531,31 +531,48 @@ addCard(sub, tr.langTitle, [{ text: 'Русский (RU)', act: st.lang === 'ru'
       lastY = e.clientY; lastT = now;
     }
     const dy = sy - e.clientY, dx = e.clientX - sx;
-    if (dy > 6) {
-      if (!gestMoved) { gestMoved = true; HF.freezeCurrentFrame(HF.activeWin.el); HF.activeWin.el.style.transformOrigin = 'center center'; }
-      if (HF.activeWin.budgetGest) { HF.activeWin.el.style.transform = 'translate3d(0, ' + (-dy * 0.8) + 'px, 0)'; }
-      else {
-        const progress = Math.min(dy / 420, 1), scale = Math.max(0.68, 1 - progress * 0.28);
-        HF.activeWin.el.style.transform = 'translate3d(' + (dx * 0.42) + 'px, ' + (-dy * 0.56) + 'px, 0) scale(' + scale + ')';
-HF.activeWin.el.style.borderRadius = (20 + progress * 16) + 'px';
+    if (dy > 4) {
+      const el = HF.activeWin.el;
+      if (!gestMoved) {
+        gestMoved = true;
+        // Мгновенно отключаем CSS-переход на время ведения пальцем, чтобы не было лага/залипания
+el.style.transitionProperty = 'top, left, width, height, border-radius, opacity';
+        el.style.transformOrigin = 'center center';
+      }
+      if (HF.activeWin.budgetGest) {
+        el.style.transform = 'translate3d(0, ' + (-dy * 0.8) + 'px, 0)';
+      } else {
+        const progress = Math.min(dy / 420, 1);
+        const scale = Math.max(0.68, 1 - progress * 0.28);
+        el.style.transform = 'translate3d(' + (dx * 0.45) + 'px, ' + (-dy * 0.58) + 'px, 0) scale(' + scale + ')';
+        el.style.borderRadius = (20 + progress * 16) + 'px';
         if (st.enhTex) HF.blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.3));
       }
     }
   });
 
-
   const finishGesture = (e) => {
-    if (!drag) return; drag = false; const dy = sy - e.clientY;
+    if (!drag) return;
+    drag = false;
+    const dy = sy - e.clientY;
     if (HF.activeWin) {
-      if (dy > 16 || peakVelY > 0.35 || !gestMoved) HF.closeWin(peakVelY);
-      else {
-        HF.freezeCurrentFrame(HF.activeWin.el);
+      const el = HF.activeWin.el;
+      el.style.removeProperty('transition');
+      if (dy > 16 || peakVelY > 0.35 || !gestMoved) {
+        HF.closeWin(peakVelY);
+      } else {
         HF.blurLayer.style.opacity = '';
-        Object.assign(HF.activeWin.el.style, { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: HF.getScreenRadius(), transform: 'none' });
+        Object.assign(el.style, {
+          top: '0px', left: '0px', width: '100%', height: '100%',
+          borderRadius: HF.getScreenRadius(), transform: 'none'
+        });
       }
       peakVelY = 0;
-    } else D.foldOv.classList.remove('active');
+    } else {
+      D.foldOv.classList.remove('active');
+    }
   };
+
 
   D.gestZone.addEventListener('pointerup', finishGesture); D.gestZone.addEventListener('pointercancel', () => { drag = false; });
   $('navBack').onclick = $('navHome').onclick = (e) => { e.stopPropagation(); if (HF.activeWin) HF.closeWin(0); else D.foldOv.classList.remove('active'); };
