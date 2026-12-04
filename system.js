@@ -478,17 +478,43 @@
               { text: tr.rnd, act: st.radius === '28px', fn: () => { st.radius = '28px'; document.documentElement.style.setProperty('--icon-radius', '28px'); HF.saveState(); openSubTheme('icons'); } }
             ]);
           } else if (mode === 'lock') {
+            const vis = mk('div', 'vis-stage'); vis.style.background = 'linear-gradient(160deg,#09090b,#1e293b)';
+            const vC = mk('div');
+            Object.assign(vC.style, { display: 'flex', flexDirection: st.lockVert ? 'column' : 'row', alignItems: 'center', fontSize: Math.round(st.lockSize * 0.65) + 'px', fontWeight: $('lockTime').style.fontWeight || '700', lineHeight: '0.9' });
+            const vH = mk('span', '', $('lockH').textContent); vH.style.color = $('lockH').style.color || '#ffffff';
+            const vM = mk('span', '', $('lockM').textContent); vM.style.color = $('lockM').style.color || '#ef4444';
+            if (st.clockGlow) { vH.style.textShadow = '0 0 18px ' + vH.style.color; vM.style.textShadow = '0 0 18px ' + vM.style.color; }
+            vC.append(vH, mk('span', '', st.lockVert ? '' : ':'), vM); vis.appendChild(vC); sub.appendChild(vis);
+
             addCard(sub, tr.aodOn, [{ text: tr.on, act: st.aodEnabled, fn: () => { st.aodEnabled = true; HF.saveState(); openSubTheme('lock'); } }, { text: tr.off, act: !st.aodEnabled, fn: () => { st.aodEnabled = false; HF.saveState(); openSubTheme('lock'); } }]);
             addCard(sub, tr.aodWall, [{ text: tr.on, act: st.aodWallpaper, fn: () => { st.aodWallpaper = true; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('lock'); } }, { text: tr.off, act: !st.aodWallpaper, fn: () => { st.aodWallpaper = false; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('lock'); } }]);
-            addCard(sub, tr.lPos, [{ text: tr.top, fn: () => { st.lockPos = 'pos-top'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-top'); HF.saveState(); } }, { text: tr.mid, fn: () => { st.lockPos = 'pos-mid'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-mid'); HF.saveState(); } }, { text: tr.bot, fn: () => { st.lockPos = 'pos-bot'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-bot'); HF.saveState(); } }]);
-            addCard(sub, tr.lView, [{ text: tr.hor, fn: () => { st.lockVert = false; D.clockBox.classList.remove('vertical'); HF.saveState(); } }, { text: tr.ver, fn: () => { st.lockVert = true; D.clockBox.classList.add('vertical'); HF.saveState(); } }]);
+            addCard(sub, tr.cMode, [{ text: tr.cOne, act: !st.clockTwoColor, fn: () => { st.clockTwoColor = false; $('lockM').style.color = $('lockH').style.color; HF.render(); openSubTheme('lock'); } }, { text: tr.cTwo, act: st.clockTwoColor, fn: () => { st.clockTwoColor = true; HF.saveState(); openSubTheme('lock'); } }]);
+            const cC = mk('div', 'set-card'), cR = mk('div', 'chip-row');
+            const mkP = (lbl, cur, cb) => {
+              const l = mk('label', 'color-picker-btn', lbl + ' '), i = mk('input'); i.type = 'color'; i.value = cur;
+              i.oninput = (e) => { cb(e.target.value); vH.style.color = $('lockH').style.color; vM.style.color = $('lockM').style.color; HF.render(); };
+              l.appendChild(i); return l;
+            };
+            cR.appendChild(mkP(tr.cPickH, '#ffffff', (v) => { $('lockH').style.color = v; if (!st.clockTwoColor) $('lockM').style.color = v; }));
+            if (st.clockTwoColor) cR.appendChild(mkP(tr.cPickM, '#ef4444', (v) => { $('lockM').style.color = v; }));
+            cC.appendChild(cR); sub.appendChild(cC);
             addCard(sub, tr.cGlow, [{ text: tr.on, act: st.clockGlow, fn: () => { st.clockGlow = true; HF.render(); openSubTheme('lock'); } }, { text: tr.off, act: !st.clockGlow, fn: () => { st.clockGlow = false; HF.render(); openSubTheme('lock'); } }]);
+            addCard(sub, tr.lPos, [{ text: tr.top, fn: () => { st.lockPos = 'pos-top'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-top'); HF.saveState(); } }, { text: tr.mid, fn: () => { st.lockPos = 'pos-mid'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-mid'); HF.saveState(); } }, { text: tr.bot, fn: () => { st.lockPos = 'pos-bot'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-bot'); HF.saveState(); } }]);
+            addCard(sub, tr.lView, [{ text: tr.hor, fn: () => { st.lockVert = false; D.clockBox.classList.remove('vertical'); HF.saveState(); openSubTheme('lock'); } }, { text: tr.ver, fn: () => { st.lockVert = true; D.clockBox.classList.add('vertical'); HF.saveState(); openSubTheme('lock'); } }]);
+            const szC = mk('div', 'set-card'); szC.appendChild(mk('span', 'set-label', tr.cSize + ' (' + st.lockSize + 'px)'));
+            const szR = mk('input'); szR.type = 'range'; szR.min = 44; szR.max = 96; szR.value = st.lockSize;
+            szR.oninput = (e) => { st.lockSize = Number(e.target.value); $('lockTime').style.fontSize = st.lockSize + 'px'; szC.querySelector('.set-label').textContent = tr.cSize + ' (' + st.lockSize + 'px)'; HF.saveState(); };
+            szC.appendChild(szR); sub.appendChild(szC);
+            addCard(sub, tr.fontW, [{ text: tr.thin, fn: () => { $('lockTime').style.fontWeight = '200'; HF.render(); } }, { text: tr.bold, fn: () => { $('lockTime').style.fontWeight = '700'; HF.render(); } }]);
           } else if (mode === 'widgets') {
             addCard(sub, tr.wClock, [{ text: tr.add, fn: () => { if (!st.pages.some(pg => pg.some(x => x && x.type === 'widget'))) { st.pages[0][0] = { type: 'widget', key: 'clock_w' }; HF.render(); } } }, { text: tr.del, fn: () => { st.pages.forEach(pg => pg.forEach((x, idx) => { if (x && x.type === 'widget') pg[idx] = null; })); HF.render(); } }, { text: st.widgetVert ? tr.toHor : tr.toVer, fn: () => { st.widgetVert = !st.widgetVert; HF.render(); openSubTheme('widgets'); } }]);
             addCard(sub, tr.wGlass, [{ text: tr.wTrans, act: !st.widgetGlass, fn: () => { st.widgetGlass = false; HF.render(); openSubTheme('widgets'); } }, { text: tr.wBlur, act: st.widgetGlass, fn: () => { st.widgetGlass = true; HF.render(); openSubTheme('widgets'); } }]);
           } else if (mode === 'anim') {
             addCard(sub, tr.budgetMode, [{ text: tr.off, act: !st.budgetMode, fn: () => { st.budgetMode = false; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('anim'); } }, { text: tr.on, act: st.budgetMode, fn: () => { st.budgetMode = true; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('anim'); } }]);
+            addCard(sub, tr.enhAnim, [{ text: tr.on, act: st.enhAnim, fn: () => { st.enhAnim = true; HF.saveState(); openSubTheme('anim'); } }, { text: tr.off, act: !st.enhAnim, fn: () => { st.enhAnim = false; HF.saveState(); openSubTheme('anim'); } }]);
             addCard(sub, tr.enhTex, [{ text: tr.on, act: st.enhTex, fn: () => { st.enhTex = true; HF.blurLayer.classList.add('active'); HF.saveState(); openSubTheme('anim'); } }, { text: tr.off, act: !st.enhTex, fn: () => { st.enhTex = false; HF.blurLayer.classList.remove('active'); HF.saveState(); openSubTheme('anim'); } }]);
+            addCard(sub, tr.unlockAnim, [{ text: tr.uSlide, act: st.unlockFx === 'slide', fn: () => { st.unlockFx = 'slide'; HF.saveState(); openSubTheme('anim'); } }, { text: tr.uCasc, act: st.unlockFx === 'cascade', fn: () => { st.unlockFx = 'cascade'; HF.saveState(); openSubTheme('anim'); } }, { text: tr.uZoom, act: st.unlockFx === 'zoom', fn: () => { st.unlockFx = 'zoom'; HF.saveState(); openSubTheme('anim'); } }]);
+            addCard(sub, tr.animSpd, [{ text: tr.fast, fn: () => { st.speed = 0.65; document.documentElement.style.setProperty('--anim-speed', 0.65); HF.saveState(); } }, { text: tr.std, fn: () => { st.speed = 1.0; document.documentElement.style.setProperty('--anim-speed', 1.0); HF.saveState(); } }, { text: tr.slow, fn: () => { st.speed = 2.0; document.documentElement.style.setProperty('--anim-speed', 2.0); HF.saveState(); } }]);
             addCard(sub, tr.nav, [{ text: tr.gest, act: D.gestZone.style.display !== 'none', fn: () => { D.gestZone.style.display = 'flex'; $('navButtons').style.display = 'none'; HF.saveState(); openSubTheme('anim'); } }, { text: tr.btns3, act: D.gestZone.style.display === 'none', fn: () => { D.gestZone.style.display = 'none'; $('navButtons').style.display = 'flex'; HF.saveState(); openSubTheme('anim'); } }]);
           } else {
             const vis = mk('div', 'vis-stage'); vis.style.background = 'linear-gradient(135deg,#ec4899,#3b82f6)';
