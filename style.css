@@ -941,7 +941,7 @@ body.linear-anim .win-instance.closing {
               left calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
               width calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
               height calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
-              border-radius calc(0.14s * var(--anim-speed)) ease-out calc(0.42s * var(--anim-speed)),
+              border-radius calc(0.58s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
               transform calc(0.38s * var(--anim-speed)) cubic-bezier(0.25, 0.85, 0.25, 1),
               opacity calc(0.18s * var(--anim-speed)) ease !important;
 }
@@ -1332,4 +1332,11 @@ input[type="range"] { accent-color: var(--accent) !important; }
 /* Разрешаем окну принимать точную форму иконки при закрытии */
 body.linear-anim .win-instance.closing {
   border-radius: var(--target-rad, 16px) !important;
+}
+/* Разрешаем окну менять скругление при закрытии в любом режиме */
+body.linear-anim .win-instance {
+  border-radius: var(--screen-rad, 20px);
+}
+.win-instance.closing {
+  border-radius: var(--end-rad) !important;
 }

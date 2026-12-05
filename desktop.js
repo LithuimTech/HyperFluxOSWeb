@@ -395,7 +395,10 @@
     HF.activeWin = null;
     const toIsland = (appKey === 'clock' && HF.sw && HF.sw.running && HF.islandEl);
     const rect = HF.getExactRect(tile);
-    const realIconRad = st.budgetMode ? '0px' : getComputedStyle(tile.querySelector('.tile-box, .folder-box')).borderRadius;
+    const boxEl = tile.querySelector('.tile-box, .folder-box');
+    const rawRad = getComputedStyle(boxEl).borderRadius;
+    const realIconRad = st.budgetMode ? '0px' : (rawRad.endsWith('%') ? Math.round(boxEl.offsetWidth * parseFloat(rawRad) / 100) + 'px' : rawRad);
+    el.style.setProperty('--end-rad', budgetGest ? '0px' : realIconRad);
     el.classList.add('closing');
     HF.freezeCurrentFrame(el);
     if (HF.blurLayer) { HF.blurLayer.style.opacity = ''; HF.blurLayer.classList.remove('active'); }
@@ -422,6 +425,7 @@
     } else {
       el.style.removeProperty('transition');
     }
+    el.style.setProperty('--end-rad', endBox.borderRadius);
     Object.assign(el.style, { zIndex: '28', ...endBox, transform: 'none' });
     el.querySelector('.win-morph-cover').style.opacity = '1';
     tile._closeTimer = setTimeout(() => {

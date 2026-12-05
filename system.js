@@ -1164,12 +1164,16 @@ return;
         el.style.transformOrigin = 'center center';
       }
       if (HF.activeWin.budgetGest) {
-        el.style.transform = 'translate3d(0, ' + (-dy * 0.8) + 'px, 0)';
+        el.style.transform = 'translate3d(0, ' + (-dy * 0.85) + 'px, 0)';
       } else {
-        const progress = Math.min(dy / 420, 1), scale = Math.max(0.68, 1 - progress * 0.28);
-        el.style.transform = 'translate3d(' + (dx * 0.45) + 'px, ' + (-dy * 0.58) + 'px, 0) scale(' + scale + ')';
-        el.style.borderRadius = (20 + progress * 16) + 'px';
-        if (st.enhTex) HF.blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.3));
+        const progress = Math.min(dy / 340, 1);
+        const scale = Math.max(0.62, 1 - progress * 0.34);
+        const tilt = Math.max(-6, Math.min(6, dx * 0.025));
+        el.style.transform = `translate3d(${(dx * 0.72).toFixed(1)}px, ${(-dy * 0.72).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+        const baseRad = parseFloat(HF.getScreenRadius()) || 20;
+        const targetRad = parseFloat(st.radius) || 16;
+        el.style.borderRadius = (baseRad + (targetRad - baseRad) * progress).toFixed(1) + 'px';
+        if (st.enhTex) HF.blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.25));
       }
     }
   });
