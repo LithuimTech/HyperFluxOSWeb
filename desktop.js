@@ -391,21 +391,20 @@
 
   HF.closeWin = (flickVel = 0) => {
     if (!HF.activeWin) return;
-    const { el, tile, appKey, inFolder, budgetGest } = HF.activeWin; HF.activeWin = null;
-    const toIsland = (appKey === 'clock' && HF.sw && HF.sw.running && HF.islandEl), rect = HF.getExactRect(tile);
-    const boxEl = tile.querySelector('.tile-box, .folder-box');
-    const rawRad = getComputedStyle(boxEl).borderRadius;
-    const realIconRad = st.budgetMode ? '0px' : (rawRad.endsWith('%') ? Math.round(boxEl.offsetWidth * parseFloat(rawRad) / 100) + 'px' : rawRad);
-    el.classList.add('closing'); HF.freezeCurrentFrame(el);
+    const { el, tile, appKey, inFolder, budgetGest } = HF.activeWin;
+    HF.activeWin = null;
+    const toIsland = (appKey === 'clock' && HF.sw && HF.sw.running && HF.islandEl);
+    const rect = HF.getExactRect(tile);
+    const realIconRad = st.budgetMode ? '0px' : getComputedStyle(tile.querySelector('.tile-box, .folder-box')).borderRadius;
     el.classList.add('closing');
-    el.querySelector('.win-morph-cover').style.opacity = '1';
     HF.freezeCurrentFrame(el);
     if (HF.blurLayer) { HF.blurLayer.style.opacity = ''; HF.blurLayer.classList.remove('active'); }
     if (!inFolder) { D.viewport.classList.remove('scaled-back'); D.dock.classList.remove('scaled-back'); D.wall.classList.remove('scaled'); }
     if (HF.setContrast) HF.setContrast(false);
     if (toIsland) {
       const ir = HF.islandEl.getBoundingClientRect(), pr = D.phone.getBoundingClientRect();
-      tile.classList.remove('hidden-tile'); el.querySelector('.win-morph-cover').style.opacity = '0';
+      tile.classList.remove('hidden-tile');
+      el.querySelector('.win-morph-cover').style.opacity = '0';
       Object.assign(el.style, { zIndex: '96', transition: 'all 0.44s cubic-bezier(0.32, 0.72, 0, 1)', top: (ir.top - pr.top - D.phone.clientTop) + 'px', left: (ir.left - pr.left - D.phone.clientLeft) + 'px', width: ir.width + 'px', height: ir.height + 'px', borderRadius: '99px', opacity: '0' });
       setTimeout(() => { HF.islandEl.classList.add('island-active'); if (HF.syncIsland) HF.syncIsland(); el.remove(); if (tile._winEl === el) tile._winEl = null; }, 360);
       return;
@@ -418,20 +417,13 @@
       const maxRatio = tile.closest('#dock') ? 0.028 : 0.08;
       const ratio = Math.min(maxRatio, throwUp / dist);
       const dur = (0.58 * st.speed).toFixed(3) + 's';
-      const topEase = endTop > curTop
-        ? 'cubic-bezier(0.24, ' + (-ratio).toFixed(4) + ', 0.34, 1)'
-        : 'cubic-bezier(0.20, ' + (1 + ratio).toFixed(4) + ', 0.34, 1)';
-      el.style.setProperty('transition',
-        'top ' + dur + ' ' + topEase + ', ' +
-        'left ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), ' +
-        'width ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), ' +
-        'height ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), ' +
-        'border-radius ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), ' +
-        'opacity 0.18s ease', 'important');
+      const topEase = endTop > curTop ? 'cubic-bezier(0.24, ' + (-ratio).toFixed(4) + ', 0.34, 1)' : 'cubic-bezier(0.20, ' + (1 + ratio).toFixed(4) + ', 0.34, 1)';
+      el.style.setProperty('transition', 'top ' + dur + ' ' + topEase + ', left ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), width ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), height ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), border-radius ' + dur + ' cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease', 'important');
     } else {
       el.style.removeProperty('transition');
     }
     Object.assign(el.style, { zIndex: '28', ...endBox, transform: 'none' });
+    el.querySelector('.win-morph-cover').style.opacity = '1';
     tile._closeTimer = setTimeout(() => {
       tile.classList.remove('hidden-tile');
       el.remove();
@@ -440,5 +432,4 @@
     }, (st.budgetMode ? 230 : 590) * st.speed);
   };
 })();
-
 

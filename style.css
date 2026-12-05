@@ -380,8 +380,10 @@ body.dark-theme .status-bar { color: #ffffff; }
 }
 
 .win-instance.closing .win-morph-cover {
-  transition: opacity calc(0.16s * var(--anim-speed)) ease-out calc(0.13s * var(--anim-speed));
+  opacity: 1 !important;
+  transition: opacity calc(0.45s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.45s * var(--anim-speed)) !important;
 }
+
 .win-header {
   padding: 50px 18px 12px;
   font-size: 20px;
@@ -1277,8 +1279,21 @@ input[type="range"] { accent-color: var(--accent) !important; }
 .hf-store-btn.done { background: rgba(128, 128, 128, 0.18); color: inherit; }
 .hf-store-btn.del { background: rgba(239, 68, 68, 0.18); color: #ef4444; }
 
-.win-morph-cover { position: absolute !important; inset: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; color: #fff !important; z-index: 25 !important; pointer-events: none !important; transition: opacity calc(0.11s * var(--anim-speed)) ease-out !important; }
-.win-instance.closing .win-morph-cover { opacity: 1 !important; transition: opacity calc(0.08s * var(--anim-speed)) ease-out !important; }.camera-cutout.island-music { width: 164px !important; height: 28px !important; padding: 0 11px; }
+.win-morph-cover {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  color: #fff !important;
+  z-index: 25 !important;
+  pointer-events: none !important;
+  transition: opacity calc(0.13s * var(--anim-speed)) ease-out !important;
+}
+.win-instance.closing .win-morph-cover {
+  transition: opacity calc(0.07s * var(--anim-speed)) ease-out calc(0.09s * var(--anim-speed)) !important;
+}
+
 .camera-cutout.island-toast { width: 246px !important; height: 36px !important; padding: 0 13px; border-radius: 20px !important; }
 .di-eq { display: none; align-items: flex-end; gap: 2px; height: 12px; order: 3; }
 .di-eq span { width: 2.5px; background: linear-gradient(180deg, #38bdf8, #ec4899); border-radius: 2px; animation: eqBounce 0.6s ease-in-out infinite alternate; }
