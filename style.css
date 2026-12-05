@@ -1323,17 +1323,6 @@ input[type="range"] { accent-color: var(--accent) !important; }
 @keyframes colorOsFlyIn { 0% { opacity: 0; transform: translateY(48px) scale(0.72) rotateX(18deg); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 .desktop-viewport.coloros-burst .app-tile { animation: colorOsFlyIn calc(0.54s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--row-idx, 0) * 38ms); }
 
-/* Мгновенный отклик окна за пальцем при свайпе */
-.win-instance.dragging {
-  transition: none !important;
-  box-shadow: none !important;
-  will-change: transform !important;
-}
-.win-instance.dragging .win-body,
-.win-instance.dragging iframe {
-  pointer-events: none !important;
-}
-
 /* Чистый морфинг радиуса при закрытии без скачка в 0px */
 body.linear-anim .win-instance {
   border-radius: var(--screen-rad, 20px);

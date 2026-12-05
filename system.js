@@ -1150,25 +1150,26 @@ return;
   D.gestZone.addEventListener('pointermove', (e) => {
     if (!drag || !HF.activeWin) return;
     const now = performance.now(), dt = now - lastT;
-    if (dt > 4) {
+    if (dt > 2) {
       const v = (lastY - e.clientY) / dt;
       if (v > peakVelY) peakVelY = v;
       lastY = e.clientY; lastT = now;
     }
     const dy = sy - e.clientY, dx = e.clientX - sx;
-    if (dy > 0) {
+    if (dy > 4) {
       const el = HF.activeWin.el;
       if (!gestMoved) {
         gestMoved = true;
-        el.classList.add('dragging');
-        el.style.transformOrigin = '50% 85%';
-        el.style.borderRadius = '24px';
+        el.style.transitionProperty = 'top, left, width, height, border-radius, opacity';
+        el.style.transformOrigin = 'center center';
       }
       if (HF.activeWin.budgetGest) {
-        el.style.transform = `translate3d(0, ${-dy}px, 0)`;
+        el.style.transform = 'translate3d(0, ' + (-dy * 0.8) + 'px, 0)';
       } else {
-        const scale = Math.max(0.62, 1 - Math.min(dy / 450, 0.36));
-        el.style.transform = `translate3d(${dx}px, ${-dy}px, 0) scale(${scale.toFixed(3)})`;
+        const progress = Math.min(dy / 420, 1), scale = Math.max(0.68, 1 - progress * 0.28);
+        el.style.transform = 'translate3d(' + (dx * 0.45) + 'px, ' + (-dy * 0.58) + 'px, 0) scale(' + scale + ')';
+        el.style.borderRadius = (20 + progress * 16) + 'px';
+        if (st.enhTex) HF.blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.3));
       }
     }
   });
