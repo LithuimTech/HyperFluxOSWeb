@@ -430,7 +430,7 @@
       ? { top: '100%', left: '0px', width: '100%', height: '100%', borderRadius: '0px' }
       : { top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: realIconRad };
 
-    if (!budgetGest && flickVel > 0.5) {
+    if (!budgetGest && flickVel > 2.75) {
       const curTop = parseFloat(el.style.top) || 0, endTop = parseFloat(rect.top);
       const throwUp = Math.min(42, Math.max(18, Math.round(flickVel * 22)));
       const dist = Math.max(160, Math.abs(endTop - curTop));
