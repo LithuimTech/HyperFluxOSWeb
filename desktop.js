@@ -16,7 +16,6 @@
   };
   const D = HF.dom;
   HF.activeWin = null;
-  HF.recentApps = [];
   let resizeKey = null, ptrDrag = null;
 
   HF.renderAppIcon = (el, key, isCover) => {
@@ -384,8 +383,7 @@
     if (HF.blurLayer) { HF.blurLayer.style.opacity = ''; if (st.enhTex && !st.budgetMode) HF.blurLayer.classList.add('active'); else HF.blurLayer.classList.remove('active'); }
     if (!inFolder && !budgetGest) { D.viewport.classList.add('scaled-back'); D.dock.classList.add('scaled-back'); D.wall.classList.add('scaled'); }
     if (HF.setContrast) HF.setContrast(true);
-    HF.recentApps = (HF.recentApps || []).filter(x => x.key !== k); HF.recentApps.unshift({ key: k, tile });
-    if (HF.recentApps.length > 8) HF.recentApps.pop();
+    if (HF.setContrast) HF.setContrast(true);
     HF.activeWin = { el: win, tile, appKey: k, rect, inFolder, budgetGest };
   };
 

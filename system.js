@@ -1145,11 +1145,10 @@ return;
   D.gestZone.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     sy = e.clientY; sx = e.clientX; lastY = sy; lastT = performance.now(); peakVelY = 0; drag = true; gestMoved = false;
-    D.gestZone.setPointerCapture(e.pointerId);
+    try { D.gestZone.setPointerCapture(e.pointerId); } catch (err) {}
   });
   D.gestZone.addEventListener('pointermove', (e) => {
     if (!drag || !HF.activeWin) return;
-    if (e.cancelable) e.preventDefault();
     const now = performance.now(), dt = now - lastT;
     if (dt > 4) {
       const v = (lastY - e.clientY) / dt;
@@ -1157,25 +1156,22 @@ return;
       lastY = e.clientY; lastT = now;
     }
     const dy = sy - e.clientY, dx = e.clientX - sx;
-    if (dy > 1) {
+    if (dy > 0) {
       const el = HF.activeWin.el;
       if (!gestMoved) {
         gestMoved = true;
         el.classList.add('dragging');
-        el.style.transformOrigin = 'bottom center';
+        el.style.transformOrigin = '50% 85%';
+        el.style.borderRadius = '24px';
       }
       if (HF.activeWin.budgetGest) {
         el.style.transform = `translate3d(0, ${-dy}px, 0)`;
       } else {
-        const progress = Math.min(dy / 380, 1);
-        const scale = Math.max(0.65, 1 - progress * 0.32);
+        const scale = Math.max(0.62, 1 - Math.min(dy / 450, 0.36));
         el.style.transform = `translate3d(${dx}px, ${-dy}px, 0) scale(${scale.toFixed(3)})`;
-        const baseRad = parseFloat(HF.getScreenRadius()) || 20;
-        const targetRad = parseFloat(st.radius) || 16;
-        el.style.borderRadius = (baseRad + (targetRad - baseRad) * progress).toFixed(1) + 'px';
       }
     }
-  }, { passive: false });
+  });
   const finishGesture = (e) => {
     if (!drag) return;
     drag = false;
@@ -1190,25 +1186,13 @@ return;
         Object.assign(el.style, { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: HF.getScreenRadius(), transform: 'none' });
       }
       peakVelY = 0;
-    } else if (dy > 38 && !D.phone.classList.contains('is-locked')) {
-      if (recOv.classList.contains('active')) recOv.classList.remove('active');
-      else if (HF.openRecents) HF.openRecents();
     } else {
       D.foldOv.classList.remove('active');
-      recOv.classList.remove('active');
     }
   };
   D.gestZone.addEventListener('pointerup', finishGesture);
-  D.gestZone.addEventListener('pointercancel', () => { drag = false; });
+  D.gestZone.addEventListener('pointercancel', () => { if (drag) { drag = false; if (HF.activeWin) HF.closeWin(0); } });
   $('navBack').onclick = $('navHome').onclick = (e) => { e.stopPropagation(); if (HF.activeWin) HF.closeWin(0); else D.foldOv.classList.remove('active'); };
-  const navRight = $('navButtons')?.lastElementChild;
-  if (navRight && navRight !== $('navHome')) {
-    navRight.onclick = (e) => {
-      e.stopPropagation();
-      if (recOv.classList.contains('active')) recOv.classList.remove('active');
-      else if (HF.openRecents) HF.openRecents();
-    };
-  }
   $('navButtons').onclick = (e) => e.stopPropagation();
   D.gestZone.onclick = (e) => e.stopPropagation();
   D.foldOv.onclick = (e) => { if (e.target === D.foldOv && !HF.activeWin) D.foldOv.classList.remove('active'); };
@@ -1349,57 +1333,6 @@ return;
       D.clockBox.style.transform = '';
     }
   });
-  const recOv = mk('div', 'recents-overlay');
-  D.phone.appendChild(recOv);
-
-  HF.openRecents = () => {
-    if (HF.activeWin) HF.closeWin(0);
-    recOv.innerHTML = '';
-    const list = (HF.recentApps || []).filter(x => document.body.contains(x.tile));
-    const hdr = mk('div', '', list.length ? 'Недавние приложения' : 'Нет активных приложений');
-    Object.assign(hdr.style, { textAlign: 'center', fontWeight: '800', fontSize: '14px', letterSpacing: '0.3px', color: '#fff' });
-
-    const track = mk('div', 'recents-track');
-    list.forEach(item => {
-      const card = mk('div', 'recent-card');
-      const top = mk('div');
-      Object.assign(top.style, { padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(128,128,128,0.15)' });
-      const left = mk('div'); Object.assign(left.style, { display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '800', fontSize: '13px' });
-      const ic = mk('div', 'tile-box'); Object.assign(ic.style, { width: '30px', height: '30px', borderRadius: '9px' });
-      HF.renderAppIcon(ic, item.key, true);
-      left.append(ic, mk('span', '', HF.appName(item.key)));
-
-      const del = mk('button', 'wp-close', '✕');
-      Object.assign(del.style, { width: '26px', height: '26px', fontSize: '13px' });
-      del.onclick = (e) => {
-        e.stopPropagation();
-        card.style.transform = 'translateY(-140px) scale(0.8)'; card.style.opacity = '0';
-        setTimeout(() => {
-          HF.recentApps = HF.recentApps.filter(x => x.key !== item.key);
-          if (!HF.recentApps.length) recOv.classList.remove('active');
-          else card.remove();
-        }, 220);
-      };
-      top.append(left, del);
-
-      const preview = mk('div');
-      Object.assign(preview.style, { flex: '1', padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', background: 'linear-gradient(160deg,rgba(59,130,246,0.14),rgba(168,85,247,0.16))' });
-      const bigIc = mk('div', 'tile-box'); Object.assign(bigIc.style, { width: '74px', height: '74px', borderRadius: '22px' });
-      HF.renderAppIcon(bigIc, item.key, true);
-      preview.append(bigIc, mk('div', '', 'Нажмите, чтобы вернуться'));
-
-      card.append(top, preview);
-      card.onclick = () => { recOv.classList.remove('active'); HF.openApp(item.key, item.tile, false); };
-      track.appendChild(card);
-    });
-
-    const clrBtn = mk('button', 'chip active', list.length ? 'Закрыть все' : 'На рабочий стол');
-    Object.assign(clrBtn.style, { alignSelf: 'center', flex: 'none', padding: '10px 26px', borderRadius: '99px', fontSize: '13px' });
-    clrBtn.onclick = () => { if (list.length) HF.recentApps = []; recOv.classList.remove('active'); };
-
-    recOv.append(hdr, track, clrBtn);
-    recOv.classList.add('active');
-  };
 
   HF.loadState();
   HF.render();
