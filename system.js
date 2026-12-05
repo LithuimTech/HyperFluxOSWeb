@@ -1149,34 +1149,33 @@ return;
   });
   D.gestZone.addEventListener('pointermove', (e) => {
     if (!drag || !HF.activeWin) return;
+    if (e.cancelable) e.preventDefault();
     const now = performance.now(), dt = now - lastT;
-    if (dt > 2) {
+    if (dt > 4) {
       const v = (lastY - e.clientY) / dt;
       if (v > peakVelY) peakVelY = v;
       lastY = e.clientY; lastT = now;
     }
     const dy = sy - e.clientY, dx = e.clientX - sx;
-    if (dy > 4) {
+    if (dy > 1) {
       const el = HF.activeWin.el;
       if (!gestMoved) {
         gestMoved = true;
         el.classList.add('dragging');
-        el.style.transformOrigin = 'center center';
+        el.style.transformOrigin = 'bottom center';
       }
       if (HF.activeWin.budgetGest) {
-        el.style.transform = 'translate3d(0, ' + (-dy * 0.9) + 'px, 0)';
+        el.style.transform = `translate3d(0, ${-dy}px, 0)`;
       } else {
-        const progress = Math.min(dy / 320, 1);
-        const scale = Math.max(0.60, 1 - progress * 0.36);
-        const tilt = Math.max(-7, Math.min(7, dx * 0.03));
-        el.style.transform = `translate3d(${(dx * 0.85).toFixed(1)}px, ${(-dy * 0.85).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+        const progress = Math.min(dy / 380, 1);
+        const scale = Math.max(0.65, 1 - progress * 0.32);
+        el.style.transform = `translate3d(${dx}px, ${-dy}px, 0) scale(${scale.toFixed(3)})`;
         const baseRad = parseFloat(HF.getScreenRadius()) || 20;
         const targetRad = parseFloat(st.radius) || 16;
         el.style.borderRadius = (baseRad + (targetRad - baseRad) * progress).toFixed(1) + 'px';
-        if (st.enhTex) HF.blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.25));
       }
     }
-  });
+  }, { passive: false });
   const finishGesture = (e) => {
     if (!drag) return;
     drag = false;
