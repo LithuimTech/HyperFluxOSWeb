@@ -1329,14 +1329,15 @@ input[type="range"] { accent-color: var(--accent) !important; }
 .recents-track::-webkit-scrollbar { display: none; }
 .recent-card { flex: 0 0 232px; height: 430px; border-radius: 28px; background: var(--bg-win); color: var(--text-win); scroll-snap-align: center; box-shadow: 0 24px 50px rgba(0,0,0,0.55); display: flex; flex-direction: column; overflow: hidden; cursor: pointer; }
 }
-/* Разрешаем окну принимать точную форму иконки при закрытии */
-body.linear-anim .win-instance.closing {
-  border-radius: var(--target-rad, 16px) !important;
+/* Мгновенный отклик окна за пальцем при свайпе */
+.win-instance.dragging {
+  transition: none !important;
 }
-/* Разрешаем окну менять скругление при закрытии в любом режиме */
+
+/* Чистый морфинг радиуса при закрытии без скачка в 0px */
 body.linear-anim .win-instance {
   border-radius: var(--screen-rad, 20px);
 }
 .win-instance.closing {
-  border-radius: var(--end-rad) !important;
+  border-radius: var(--end-rad);
 }

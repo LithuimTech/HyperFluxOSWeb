@@ -1160,16 +1160,16 @@ return;
       const el = HF.activeWin.el;
       if (!gestMoved) {
         gestMoved = true;
-        el.style.transitionProperty = 'top, left, width, height, border-radius, opacity';
+        el.classList.add('dragging');
         el.style.transformOrigin = 'center center';
       }
       if (HF.activeWin.budgetGest) {
-        el.style.transform = 'translate3d(0, ' + (-dy * 0.85) + 'px, 0)';
+        el.style.transform = 'translate3d(0, ' + (-dy * 0.9) + 'px, 0)';
       } else {
-        const progress = Math.min(dy / 340, 1);
-        const scale = Math.max(0.62, 1 - progress * 0.34);
-        const tilt = Math.max(-6, Math.min(6, dx * 0.025));
-        el.style.transform = `translate3d(${(dx * 0.72).toFixed(1)}px, ${(-dy * 0.72).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+        const progress = Math.min(dy / 320, 1);
+        const scale = Math.max(0.60, 1 - progress * 0.36);
+        const tilt = Math.max(-7, Math.min(7, dx * 0.03));
+        el.style.transform = `translate3d(${(dx * 0.85).toFixed(1)}px, ${(-dy * 0.85).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
         const baseRad = parseFloat(HF.getScreenRadius()) || 20;
         const targetRad = parseFloat(st.radius) || 16;
         el.style.borderRadius = (baseRad + (targetRad - baseRad) * progress).toFixed(1) + 'px';
@@ -1183,6 +1183,7 @@ return;
     const dy = sy - e.clientY;
     if (HF.activeWin) {
       const el = HF.activeWin.el;
+      el.classList.remove('dragging');
       el.style.transitionProperty = '';
       if (dy > 16 || peakVelY > 0.35 || !gestMoved) HF.closeWin(peakVelY);
       else {
