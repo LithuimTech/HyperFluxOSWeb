@@ -16,6 +16,7 @@
   };
   const D = HF.dom;
   HF.activeWin = null;
+  HF.recentApps = [];
   let resizeKey = null, ptrDrag = null;
 
   HF.renderAppIcon = (el, key, isCover) => {
@@ -50,7 +51,6 @@
   function getWidgetCells(b, v) {
     return v ? [b + 1, b + 4, b + 5, b + 8, b + 9] : [b + 1, b + 2, b + 3, b + 4, b + 5, b + 6, b + 7];
   }
-
   HF.sanitizePages = () => {
     if (!(st.sizes instanceof Map)) st.sizes = new Map(Array.isArray(st.sizes) ? st.sizes : []);
     st.pages.forEach(pg => {
@@ -167,6 +167,7 @@
     });
     D.foldOv.classList.add('active');
   }
+
   function setupTileInteraction(el, info) {
     let startX = 0, startY = 0, lpTimer = null, edgeTimer = null, isPressed = false, isDragging = false, lpTriggered = false, ghost = null, hoverTarget = null;
     el.addEventListener('pointerdown', (e) => {
@@ -227,7 +228,7 @@
           info.folder.apps.splice(info.idx, 1);
           const f = st.pages[st.curPage].indexOf(null);
           if (f > -1) st.pages[st.curPage][f] = { type: 'app', key: info.key }; else st.pages[st.curPage].push({ type: 'app', key: info.key });
-          if (info.folder.apps.length <= 1) st.pages.forEach(pg => { const fi = pg.indexOf(info.folder); if (fi > -1) pg[fi] = info.folder.apps.length === 1 ? { type: 'app', key: info.folder.apps } : null; });
+          if (info.folder.apps.length <= 1) st.pages.forEach(pg => { const fi = pg.indexOf(info.folder); if (fi > -1) pg[fi] = info.folder.apps.length === 1 ? { type: 'app', key: info.folder.apps[0] } : null; });
           D.foldOv.classList.remove('active'); HF.render();
         } else if (info.isDesk && info.type === 'app' && hoverTarget && hoverTarget.id === 'dock') {
           if (st.dock.length < 5) { st.dock.push(info.key); st.pages[info.pIdx][info.idx] = null; HF.render(); }
@@ -296,28 +297,34 @@
     };
   });
 
-  let vpX = 0;
-  D.viewport.addEventListener('pointerdown', (e) => { vpX = e.clientX; });
-  D.viewport.addEventListener('pointerup', (e) => {
+  let vpX = 0, vpDrag = false;
+  D.viewport.addEventListener('pointerdown', (e) => {
     if (ptrDrag || D.tileMenu.classList.contains('show')) return;
-    const dx = e.clientX - vpX;
-    if (dx < -45) HF.goPage(st.curPage + 1); else if (dx > 45) HF.goPage(st.curPage - 1);
+    vpX = e.clientX; vpDrag = true; D.track.style.transition = 'none';
   });
+  D.viewport.addEventListener('pointermove', (e) => {
+    if (!vpDrag || ptrDrag) return;
+    const dx = e.clientX - vpX, basePct = -(st.curPage * 50), shiftPct = (dx / D.phone.clientWidth) * 50;
+    const tilt = st.budgetMode ? 0 : Math.max(-14, Math.min(14, dx * 0.06));
+    D.track.style.transform = `translateX(${basePct + shiftPct}%) rotateY(${tilt}deg)`;
+  });
+  const endVpSwipe = (e) => {
+    if (!vpDrag) return; vpDrag = false; D.track.style.transition = '';
+    const dx = e.clientX - vpX;
+    if (dx < -45) HF.goPage(st.curPage + 1); else if (dx > 45) HF.goPage(st.curPage - 1); else HF.goPage(st.curPage);
+  };
+  D.viewport.addEventListener('pointerup', endVpSwipe);
+  D.viewport.addEventListener('pointercancel', endVpSwipe);
 
   HF.getScreenRadius = () => st.budgetMode ? '0px' : Math.max(0, st.frameRadius - st.bezelWidth) + 'px';
-
   HF.getExactRect = (tile) => {
-    const box = tile.querySelector('.tile-box, .folder-box');
-    const rad = st.budgetMode ? '0px' : getComputedStyle(box).borderRadius;
-    const pr = D.phone.getBoundingClientRect(), br = box.getBoundingClientRect();
-    const parent = tile.closest('.desktop-viewport, .dock');
-    let cx = (br.left - pr.left - D.phone.clientLeft) + br.width / 2, cy = (br.top - pr.top - D.phone.clientTop) + br.height / 2;
-    let w = br.width, h = br.height;
+    const box = tile.querySelector('.tile-box, .folder-box'), rad = st.budgetMode ? '0px' : getComputedStyle(box).borderRadius;
+    const pr = D.phone.getBoundingClientRect(), br = box.getBoundingClientRect(), parent = tile.closest('.desktop-viewport, .dock');
+    let cx = (br.left - pr.left - D.phone.clientLeft) + br.width / 2, cy = (br.top - pr.top - D.phone.clientTop) + br.height / 2, w = br.width, h = br.height;
     if (parent) {
       const s = new DOMMatrix(getComputedStyle(parent).transform).a || 1;
       if (Math.abs(s - 1) > 0.0005) {
-        const sr = parent.getBoundingClientRect();
-        const px = (sr.left - pr.left - D.phone.clientLeft) + sr.width / 2, py = (sr.top - pr.top - D.phone.clientTop) + sr.height / 2;
+        const sr = parent.getBoundingClientRect(), px = (sr.left - pr.left - D.phone.clientLeft) + sr.width / 2, py = (sr.top - pr.top - D.phone.clientTop) + sr.height / 2;
         w /= s; h /= s; cx = px + (cx - px) / s; cy = py + (cy - py) / s;
       }
     }
@@ -327,14 +334,8 @@
   HF.freezeCurrentFrame = (el) => {
     const br = el.getBoundingClientRect(), pr = D.phone.getBoundingClientRect(), cs = getComputedStyle(el);
     el.style.setProperty('transition', 'none', 'important');
-    el.style.top = (br.top - pr.top - D.phone.clientTop) + 'px';
-    el.style.left = (br.left - pr.left - D.phone.clientLeft) + 'px';
-    el.style.width = br.width + 'px';
-    el.style.height = br.height + 'px';
-    el.style.borderRadius = st.budgetMode ? '0px' : cs.borderRadius;
-    el.style.transform = 'none';
-    void el.offsetWidth;
-    el.style.removeProperty('transition');
+    Object.assign(el.style, { top: (br.top - pr.top - D.phone.clientTop) + 'px', left: (br.left - pr.left - D.phone.clientLeft) + 'px', width: br.width + 'px', height: br.height + 'px', borderRadius: st.budgetMode ? '0px' : cs.borderRadius, transform: 'none' });
+    void el.offsetWidth; el.style.removeProperty('transition');
   };
 
   HF.openApp = (k, tile, inFolder) => {
@@ -357,38 +358,24 @@
           });
         }, 40);
       };
-      if (HF.activeWin && HF.activeWin.tile !== tile) {
-        const oldWin = HF.activeWin.el;
-        HF.closeWin(0);
-        cutWindow(oldWin);
-      }
+      if (HF.activeWin && HF.activeWin.tile !== tile) { const oldWin = HF.activeWin.el; HF.closeWin(0); cutWindow(oldWin); }
       D.winLayer.querySelectorAll('.win-instance.closing').forEach(cutWindow);
     } else if (HF.activeWin && HF.activeWin.tile !== tile) {
       HF.closeWin(0);
     }
-
     const rect = HF.getExactRect(tile), budgetGest = st.budgetMode && isGestMode;
     const fromIsland = (k === 'clock' && HF.sw && HF.sw.running && HF.islandEl && HF.islandEl.classList.contains('island-active'));
     if (!budgetGest && !fromIsland) tile.classList.add('hidden-tile');
     let win = tile._winEl;
-    if (win) {
-      clearTimeout(tile._closeTimer); HF.freezeCurrentFrame(win); win.style.zIndex = '32'; win.style.opacity = '1';
-    } else {
+    if (win) { clearTimeout(tile._closeTimer); HF.freezeCurrentFrame(win); win.style.zIndex = '32'; win.style.opacity = '1'; }
+    else {
       win = mk('div', 'win-instance');
-      let startBox;
-      if (fromIsland) {
-        const ir = HF.islandEl.getBoundingClientRect(), pr = D.phone.getBoundingClientRect();
-        HF.islandEl.classList.remove('island-active');
-        startBox = { top: (ir.top - pr.top - D.phone.clientTop) + 'px', left: (ir.left - pr.left - D.phone.clientLeft) + 'px', width: ir.width + 'px', height: ir.height + 'px', borderRadius: '99px' };
-      } else {
-        startBox = budgetGest ? { top: '100%', left: '0px', width: '100%', height: '100%', borderRadius: '0px' } : { top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: rect.borderRadius };
-      }
+      const startBox = fromIsland ? (() => { const ir = HF.islandEl.getBoundingClientRect(), pr = D.phone.getBoundingClientRect(); HF.islandEl.classList.remove('island-active'); return { top: (ir.top - pr.top - D.phone.clientTop) + 'px', left: (ir.left - pr.left - D.phone.clientLeft) + 'px', width: ir.width + 'px', height: ir.height + 'px', borderRadius: '99px' }; })() : (budgetGest ? { top: '100%', left: '0px', width: '100%', height: '100%', borderRadius: '0px' } : { top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: rect.borderRadius });
       Object.assign(win.style, { transition: 'none', ...startBox, zIndex: '32' });
       const cover = mk('div', 'win-morph-cover'); HF.renderAppIcon(cover, k, true);
       const hdr = mk('div', 'win-header'); hdr.appendChild(mk('span', '', HF.appName(k)));
       const body = mk('div', 'win-body'); if (HF.fillBody) HF.fillBody(k, body);
-      win.append(cover, hdr, body); D.winLayer.appendChild(win); tile._winEl = win;
-      void win.offsetWidth;
+      win.append(cover, hdr, body); D.winLayer.appendChild(win); tile._winEl = win; void win.offsetWidth;
       if (k === 'settings' && HF.initSettings) HF.initSettings(win);
     }
     win.classList.remove('closing');
@@ -397,39 +384,33 @@
     if (HF.blurLayer) { HF.blurLayer.style.opacity = ''; if (st.enhTex && !st.budgetMode) HF.blurLayer.classList.add('active'); else HF.blurLayer.classList.remove('active'); }
     if (!inFolder && !budgetGest) { D.viewport.classList.add('scaled-back'); D.dock.classList.add('scaled-back'); D.wall.classList.add('scaled'); }
     if (HF.setContrast) HF.setContrast(true);
+    HF.recentApps = (HF.recentApps || []).filter(x => x.key !== k); HF.recentApps.unshift({ key: k, tile });
+    if (HF.recentApps.length > 8) HF.recentApps.pop();
     HF.activeWin = { el: win, tile, appKey: k, rect, inFolder, budgetGest };
   };
 
   HF.closeWin = (flickVel = 0) => {
     if (!HF.activeWin) return;
-    const { el, tile, appKey, inFolder, budgetGest } = HF.activeWin;
-    HF.activeWin = null;
-    const toIsland = (appKey === 'clock' && HF.sw && HF.sw.running && HF.islandEl);
-    const rect = HF.getExactRect(tile);
-    const realIconRad = st.budgetMode ? '0px' : getComputedStyle(tile.querySelector('.tile-box, .folder-box')).borderRadius;
+    const { el, tile, appKey, inFolder, budgetGest } = HF.activeWin; HF.activeWin = null;
+    const toIsland = (appKey === 'clock' && HF.sw && HF.sw.running && HF.islandEl), rect = HF.getExactRect(tile);
+    const boxEl = tile.querySelector('.tile-box, .folder-box');
+    const rawRad = getComputedStyle(boxEl).borderRadius;
+    const realIconRad = st.budgetMode ? '0px' : (rawRad.endsWith('%') ? Math.round(boxEl.offsetWidth * parseFloat(rawRad) / 100) + 'px' : rawRad);
+    el.classList.add('closing'); HF.freezeCurrentFrame(el);
     el.classList.add('closing');
+    el.querySelector('.win-morph-cover').style.opacity = '1';
     HF.freezeCurrentFrame(el);
     if (HF.blurLayer) { HF.blurLayer.style.opacity = ''; HF.blurLayer.classList.remove('active'); }
     if (!inFolder) { D.viewport.classList.remove('scaled-back'); D.dock.classList.remove('scaled-back'); D.wall.classList.remove('scaled'); }
     if (HF.setContrast) HF.setContrast(false);
-
     if (toIsland) {
       const ir = HF.islandEl.getBoundingClientRect(), pr = D.phone.getBoundingClientRect();
-      tile.classList.remove('hidden-tile');
-      el.querySelector('.win-morph-cover').style.opacity = '0';
-      Object.assign(el.style, {
-        zIndex: '96', transition: 'all 0.44s cubic-bezier(0.32, 0.72, 0, 1)',
-        top: (ir.top - pr.top - D.phone.clientTop) + 'px', left: (ir.left - pr.left - D.phone.clientLeft) + 'px',
-        width: ir.width + 'px', height: ir.height + 'px', borderRadius: '99px', opacity: '0'
-      });
-      setTimeout(() => { HF.islandEl.classList.add('island-active'); el.remove(); if (tile._winEl === el) tile._winEl = null; }, 360);
+      tile.classList.remove('hidden-tile'); el.querySelector('.win-morph-cover').style.opacity = '0';
+      Object.assign(el.style, { zIndex: '96', transition: 'all 0.44s cubic-bezier(0.32, 0.72, 0, 1)', top: (ir.top - pr.top - D.phone.clientTop) + 'px', left: (ir.left - pr.left - D.phone.clientLeft) + 'px', width: ir.width + 'px', height: ir.height + 'px', borderRadius: '99px', opacity: '0' });
+      setTimeout(() => { HF.islandEl.classList.add('island-active'); if (HF.syncIsland) HF.syncIsland(); el.remove(); if (tile._winEl === el) tile._winEl = null; }, 360);
       return;
     }
-
-    const endBox = budgetGest
-      ? { top: '100%', left: '0px', width: '100%', height: '100%', borderRadius: '0px' }
-      : { top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: realIconRad };
-
+    const endBox = budgetGest ? { top: '100%', left: '0px', width: '100%', height: '100%', borderRadius: '0px' } : { top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: realIconRad };
     if (!budgetGest && flickVel > 3.20) {
       const curTop = parseFloat(el.style.top) || 0, endTop = parseFloat(rect.top);
       const throwUp = Math.min(42, Math.max(18, Math.round(flickVel * 22)));
@@ -450,13 +431,14 @@
     } else {
       el.style.removeProperty('transition');
     }
-
     Object.assign(el.style, { zIndex: '28', ...endBox, transform: 'none' });
-    el.querySelector('.win-morph-cover').style.opacity = '1';
     tile._closeTimer = setTimeout(() => {
       tile.classList.remove('hidden-tile');
       el.remove();
       if (tile._winEl === el) tile._winEl = null;
+      if (HF.syncIsland) HF.syncIsland();
     }, (st.budgetMode ? 230 : 590) * st.speed);
   };
 })();
+
+
