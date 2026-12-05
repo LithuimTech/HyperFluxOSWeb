@@ -2,6 +2,27 @@
   const HF = window.HF;
   const { mk, $, st, dom: D, STRIPE_COLORS, APPS } = HF;
   let curStageCfg = null;
+  const renderSecurityCrash = (container, appName, appId, logs) => {
+    container.innerHTML = '';
+    const box = mk('div');
+    Object.assign(box.style, {
+      background: '#09090b', color: '#f8fafc', borderRadius: '16px', padding: '14px',
+      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '11px',
+      border: '1px solid #ef4444', boxShadow: '0 0 24px rgba(239,68,68,0.28)', lineHeight: '1.45'
+    });
+    const hdr = mk('div', '', '⛔ HYPERFLUX KERNEL SECURITY GUARD [SIGKILL]');
+    Object.assign(hdr.style, { color: '#ef4444', fontWeight: '900', fontSize: '12px', marginBottom: '8px', borderBottom: '1px solid rgba(239,68,68,0.35)', paddingBottom: '6px' });
+    const meta = mk('div', '', `TARGET: ${appName} (${appId})\nISOLATION: Null-Origin Container + Strict CSP\nKERNEL_STATUS: INTEGRITY VERIFIED (0x00000000)`);
+    Object.assign(meta.style, { color: '#94a3b8', whiteSpace: 'pre-wrap', marginBottom: '10px', fontSize: '10px' });
+    const logOut = mk('pre', '', logs.join('\n'));
+    Object.assign(logOut.style, {
+      background: '#121216', padding: '10px', borderRadius: '10px', color: '#fca5a5',
+      whiteSpace: 'pre-wrap', wordBreak: 'break-all', maxHeight: '260px', overflowY: 'auto', margin: '0'
+    });
+    box.append(hdr, meta, logOut);
+    container.appendChild(box);
+  };
+
 
   const stripes = mk('div', 'wallpaper-stripes is-static');
   const orbsWrap = mk('div', 'wallpaper-orbs');
@@ -62,13 +83,29 @@
   }
   HF.applyVisualPrefs = () => {
     document.body.classList.toggle('budget-mode', !!st.budgetMode);
-    document.body.classList.toggle('linear-anim', st.animShape === 'linear' && !st.budgetMode);
     document.body.classList.toggle('liquid-glass', !!st.liquidGlass && !st.budgetMode);
     document.documentElement.style.setProperty('--screen-rad', Math.max(0, st.frameRadius - st.bezelWidth) + 'px');
     D.clockBox.classList.toggle('has-glow', !!st.clockGlow);
     D.aodScr.classList.toggle('hide-wall', !st.aodWallpaper);
-    D.phone.style.borderRadius = st.frameRadius + 'px'; D.phone.style.borderWidth = st.bezelWidth + 'px'; D.phone.style.borderColor = st.bezelColor;
-    const tr = HF.t(), lDate = D.clockBox.querySelector('.lock-date'); if (lDate) lDate.textContent = tr.dateStr;
+    D.phone.style.borderRadius = st.frameRadius + 'px';
+    D.phone.style.borderWidth = st.bezelWidth + 'px';
+    D.phone.style.borderColor = st.bezelColor;
+    const tr = HF.t(), lDate = D.clockBox.querySelector('.lock-date');
+    if (lDate) lDate.textContent = tr.dateStr;
+    if ($('btnReboot')) $('btnReboot').textContent = tr.reboot;
+    if ($('btnPowerOff')) $('btnPowerOff').textContent = tr.powerOff;
+    if ($('btnPowerCancel')) $('btnPowerCancel').textContent = tr.cancel;
+    const mTitle = D.tileMenu.querySelector('.tile-menu-title');
+    if (mTitle) mTitle.textContent = st.lang === 'zh' ? '图标大小' : (st.lang === 'en' ? 'Tile size' : 'Размер плитки');
+    const ccTiles = $('controlCenter').querySelectorAll('.cc-tile');
+    const ccKeys = [tr.ccWifi, tr.ccBt, tr.ccAero, tr.ccFlash];
+    ccTiles.forEach((tEl, idx) => {
+      if (ccKeys[idx]) tEl.querySelector('span').textContent = ccKeys[idx];
+      tEl.querySelector('small').textContent = tEl.classList.contains('active') ? tr.on : tr.off;
+    });
+    const ccNotifs = $('controlCenter').querySelectorAll('.cc-notif');
+    if (ccNotifs) ccNotifs.textContent = tr.ccNotif1;
+    if (ccNotifs) ccNotifs.textContent = tr.ccNotif2;
   };
 
   HF.saveState = () => {
@@ -106,7 +143,6 @@
     D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add(st.lockPos);
     D.clockBox.classList.toggle('vertical', st.lockVert); $('lockTime').style.fontSize = st.lockSize + 'px';
   };
-
   const updTime = () => {
     const d = new Date(), h = String(d.getHours()).padStart(2, '0'), m = String(d.getMinutes()).padStart(2, '0');
     $('statusClock').textContent = h + ':' + m; $('lockH').textContent = h; $('lockM').textContent = m;
@@ -118,6 +154,7 @@
     const m = String(Math.floor(ms / 60000)).padStart(2, '0'), s = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0'), t = Math.floor((ms % 1000) / 100);
     return m + ':' + s + '.' + t;
   };
+
   const cc = $('controlCenter'); D.stBar.onclick = () => cc.classList.add('open');
   let sbY = 0; D.stBar.addEventListener('pointerdown', (e) => { sbY = e.clientY; });
   D.stBar.addEventListener('pointerup', (e) => { if (e.clientY - sbY > 12) cc.classList.add('open'); });
@@ -162,31 +199,266 @@
       const sub = mk('div'); sub.id = 'sSub'; sub.style.display = 'none'; body.append(root, sub);
       return;
     }
+    if (k === 'store') {
+      const hero = mk('div', 'hf-store-hero');
+      hero.innerHTML = '<div style="font-size:10px;font-weight:800;opacity:0.85;letter-spacing:1px">HYPERFLUX STORE 1.6</div>' +
+        '<div style="font-size:18px;font-weight:900;margin:3px 0">App Market & Sandbox</div>' +
+        '<div style="font-size:11px;opacity:0.85">Безопасные приложения и песочница iOS-типа</div>';
+
+      const tabs = mk('div', 'hf-store-tabs');
+      const bApps = mk('button', 'hf-store-tab active', tr.storeApps);
+      const bAdd = mk('button', 'hf-store-tab', tr.storeAdd);
+      const box = mk('div');
+      tabs.append(bApps, bAdd);
+      body.append(hero, tabs, box);
+
+      const installToDesktop = (appKey) => {
+        if (st.pages.some(pg => pg.some(x => x && x.key === appKey)) || st.dock.includes(appKey)) return;
+        for (let p = 0; p < st.pages.length; p++) {
+          const empty = st.pages[p].indexOf(null);
+          if (empty > -1) { st.pages[p][empty] = { type: 'app', key: appKey }; HF.render(); return; }
+        }
+      };
+
+      const uninstallFromDesktop = (appKey) => {
+        st.pages.forEach(pg => {
+          pg.forEach((it, idx) => {
+            if (it && it !== 'BLOCKED') {
+              if (it.type === 'app' && it.key === appKey) pg[idx] = null;
+              else if (it.type === 'folder') it.apps = it.apps.filter(x => x !== appKey);
+            }
+          });
+        });
+        st.dock = st.dock.filter(x => x !== appKey);
+        HF.render();
+      };
+
+      const renderCatalog = () => {
+        box.innerHTML = '';
+        const list = mk('div', 'set-list');
+        [
+          { key: 'google', name: 'Google', sub: 'Поиск и сервисы', tag: '#3b82f6' },
+          { key: 'youtube', name: 'YouTube', sub: 'Видео и стримы', tag: '#ef4444' },
+          { key: 'tiktok', name: 'TikTok', sub: 'Короткие видео', tag: '#06b6d4' },
+          { key: 'telegram', name: 'Telegram', sub: 'Облачный мессенджер', tag: '#0ea5e9' }
+        ].forEach(app => {
+          const inst = st.pages.some(pg => pg.some(x => x && x.key === app.key)) || st.dock.includes(app.key);
+          const item = mk('div', 'hf-store-card');
+          const left = mk('div', 'set-item-left');
+          const ic = mk('div', 'tile-box');
+          ic.style.width = '44px'; ic.style.height = '44px';
+          HF.renderAppIcon(ic, app.key, true);
+
+          const info = mk('div');
+          info.innerHTML = '<div style="font-weight:800;font-size:14px">' + app.name + '</div>' +
+            '<div style="font-size:11px;opacity:0.65;margin-top:2px">' + app.sub + '</div>';
+          left.append(ic, info);
+
+          const btn = mk('button', 'hf-store-btn ' + (inst ? 'done' : 'get'), inst ? tr.storeInst : tr.storeGet);
+          btn.onclick = () => { if (!inst) { installToDesktop(app.key); renderCatalog(); } };
+          item.append(left, btn);
+          list.appendChild(item);
+        });
+        box.appendChild(list);
+      };
+
+      const renderJsonUpload = () => {
+        box.innerHTML = '';
+        const card = mk('div', 'set-card');
+        card.innerHTML = '<div style="font-weight:800;font-size:13px;margin-bottom:5px;color:#3b82f6">' + tr.storeJsonTtl + '</div>' +
+          '<div style="font-size:11px;opacity:0.75;margin-bottom:10px;line-height:1.4">' + tr.storeJsonDesc + '</div>';
+        const inp = mk('input'); inp.type = 'file'; inp.accept = '.json,.html,application/json,text/html'; inp.style.width = '100%';
+        const status = mk('div'); Object.assign(status.style, { marginTop: '10px', fontSize: '12px', fontWeight: '700' });
+
+        const pkgWrap = mk('div', 'set-list');
+        pkgWrap.style.marginTop = '12px';
+
+        const renderCustomList = () => {
+          pkgWrap.innerHTML = '';
+          const list = st.customApps || [];
+          if (!list.length) return;
+          const lbl = mk('div', 'set-label', st.lang === 'zh' ? '已导入的沙盒应用' : (st.lang === 'en' ? 'Imported Sandbox Packages' : 'Загруженные пакеты (JSON)'));
+          pkgWrap.appendChild(lbl);
+
+          list.forEach(app => {
+            const onHome = st.pages.some(pg => pg.some(x => x && x.key === app.id)) || st.dock.includes(app.id);
+            const item = mk('div', 'hf-store-card');
+            const left = mk('div', 'set-item-left');
+            const ic = mk('div', 'tile-box');
+            ic.style.width = '40px'; ic.style.height = '40px';
+            HF.renderAppIcon(ic, app.id, true);
+
+            const info = mk('div');
+            info.innerHTML = '<div style="font-weight:800;font-size:13px">' + app.name + '</div>' +
+              '<div style="font-size:11px;opacity:0.65">' + (onHome ? 'Установлено' : 'В архиве песочницы') + '</div>';
+            left.append(ic, info);
+
+            const btn = mk('button', 'hf-store-btn ' + (onHome ? 'del' : 'get'), onHome ? 'Удалить' : 'Установить');
+            btn.onclick = () => {
+              if (onHome) uninstallFromDesktop(app.id);
+              else installToDesktop(app.id);
+              renderCustomList();
+            };
+            item.append(left, btn);
+            pkgWrap.appendChild(item);
+          });
+        };
+
+        inp.onchange = (e) => {
+          const file = e.target.files.item(0);
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const raw = String(ev.target.result || '');
+            const ts = () => new Date().toISOString().split('T').pop().replace('Z', '');
+            const auditLogs = [
+              `[${ts()}] [AUDIT] Package received: ${file.name} (${raw.length} bytes)`,
+              `[${ts()}] [SANDBOX] Static AST/Signature scanner initialized...`
+            ];
+            const signatures = [
+              { rx: /window\.(parent|top|opener)/gi, tag: 'ESCAPE_PARENT_CTX', desc: 'Attempt to traverse out of isolated frame to parent/top' },
+              { rx: /\b(localStorage|sessionStorage|indexedDB|cookie)\b/gi, tag: 'PRIV_STORAGE_READ', desc: 'Unauthorized access to host persistent storage' },
+              { rx: /\b(HF|sanitizePages|loadState|saveState|pinCode|budgetMode|liquidGlass)\b/g, tag: 'KERNEL_SYMBOL_PROBE', desc: 'Direct reference to HyperFluxOS kernel symbols' },
+              { rx: /\b(eval|Function|setTimeout\s*\(\s*['"`]|setInterval\s*\(\s*['"`])\b/g, tag: 'DYNAMIC_CODE_EXEC', desc: 'Dynamic code generation blocked by CSP policy' },
+              { rx: /\b(fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/g, tag: 'EXFIL_NET_SOCKET', desc: 'Unauthorized external network socket blocked' },
+              { rx: /(__proto__|prototype|constructor)/g, tag: 'PROTO_POLLUTION', desc: 'Prototype chain manipulation attempt' }
+            ];
+            const hits = [];
+            signatures.forEach(s => {
+              const m = raw.match(s.rx);
+              if (m) hits.push(`[${ts()}] [DENY] [${s.tag}] Pattern "${m.join(', ')}" -> ${s.desc}`);
+            });
+            if (hits.length > 0) {
+              auditLogs.push(...hits, `[${ts()}] [VERDICT] INSTALL_ABORTED: Malicious payload quarantined.`);
+              renderSecurityCrash(box, file.name, 'UNTRUSTED_PKG', auditLogs);
+              return;
+            }
+            try {
+              const isHtml = file.name.toLowerCase().endsWith('.html');
+              const data = isHtml ? { name: file.name.replace(/\.html$/i, ''), html: raw } : JSON.parse(raw);
+              if (!data.name || (!data.html && !data.js && !Array.isArray(data.blocks))) throw new Error('Invalid manifest');
+              const appId = 'sbx_' + Date.now();
+              st.customApps = st.customApps || [];
+              st.customApps.push({
+                id: appId, name: String(data.name).slice(0, 18),
+                color: typeof data.color === 'string' ? data.color : 'linear-gradient(135deg,#0ea5e9,#6366f1)',
+                iconText: String(data.icon || data.name.slice(0, 2)).slice(0, 2).toUpperCase(),
+                fullscreen: !!data.fullscreen, bg: data.bg || '#09090b',
+                html: data.html || '', js: data.js || '', blocks: data.blocks || null
+              });
+              installToDesktop(appId);
+              status.style.color = '#22c55e';
+              status.textContent = tr.storeJsonOk;
+              renderCustomList();
+            } catch (err) {
+              status.style.color = '#ef4444';
+              status.textContent = tr.storeJsonErr;
+            }
+          };
+          reader.readAsText(file);
+        };
+        card.append(inp, status);
+        box.append(card, pkgWrap);
+        renderCustomList();
+      };
+
+      bApps.onclick = () => { bApps.classList.add('active'); bAdd.classList.remove('active'); renderCatalog(); };
+      bAdd.onclick = () => { bAdd.classList.add('active'); bApps.classList.remove('active'); renderJsonUpload(); };
+      renderCatalog();
+      return;
+    }
+    const customApp = (st.customApps || []).find(x => x.id === k);
+    if (customApp) {
+      if (customApp.fullscreen) {
+        const winEl = body.closest('.win-instance');
+        if (winEl) {
+          winEl.style.background = customApp.bg || '#09090b';
+          const hdrEl = winEl.querySelector('.win-header');
+          if (hdrEl) hdrEl.style.display = 'none';
+        }
+        Object.assign(body.style, { padding: '44px 0 0 0', overflow: 'hidden', background: customApp.bg || '#09090b' });
+      }
+      const badge = mk('div', '', tr.sandboxBadge);
+      Object.assign(badge.style, { fontSize: '10px', opacity: '0.55', padding: '4px 0', textAlign: 'center', fontWeight: '700', color: '#94a3b8' });
+      body.appendChild(badge);
+      if (customApp.blocks && !customApp.html && !customApp.js) {
+        customApp.blocks.forEach(b => {
+          if (b.type === 'button') {
+            const btn = mk('button', 'chip active', b.text); Object.assign(btn.style, { width: '100%', padding: '12px', marginBottom: '8px', fontSize: '13px' });
+            btn.onclick = () => { btn.textContent = b.reply; }; body.appendChild(btn);
+          } else body.appendChild(mk('div', 'set-card', b.text));
+        });
+        return;
+      }
+
+      const frame = mk('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');
+      Object.assign(frame.style, {
+        width: '100%', height: 'calc(100% - 22px)', border: 'none',
+        borderRadius: customApp.fullscreen ? '0px' : '16px', background: customApp.bg || '#09090b', display: 'block'
+      });
+      const getTs = () => new Date().toISOString().split('T')[0];
+      const runtimeLogs = [`[${getTs()}] [KERNEL] Spawned Null-Origin PID ${Math.floor(1000 + Math.random() * 8999)}`];
+      const onMsg = (ev) => {
+        if (ev.source !== frame.contentWindow || !ev.data || ev.data.appId !== customApp.id) return;
+        const ts = getTs();
+        if (ev.data.type === 'VIOLATION') {
+          runtimeLogs.push(`[${ts}] [TRAP] ${ev.data.detail}`);
+          runtimeLogs.push(`[${ts}] [SIGKILL] Process terminated immediately by HyperFlux Sandbox Guard.`);
+          window.removeEventListener('message', onMsg);
+          body.style.padding = '16px';
+          renderSecurityCrash(body, customApp.name, customApp.id, runtimeLogs);
+        } else if (ev.data.type === 'LOG') {
+          runtimeLogs.push(`[${ts}] [STDOUT] ${String(ev.data.detail).slice(0, 140)}`);
+        }
+      };
+      window.addEventListener('message', onMsg);
+      const secBootstrap = `<script>
+        (() => {
+          const id = ${JSON.stringify(customApp.id)};
+          const send = (type, detail) => parent.postMessage({ appId: id, type, detail }, '*');
+          const trap = (sym) => { send('VIOLATION', 'Illegal syscall/property access: ' + sym); throw new Error('EPERM: Operation not permitted (' + sym + ')'); };
+          ['localStorage','sessionStorage','indexedDB','caches','openDatabase'].forEach(k => {
+            try { Object.defineProperty(window, k, { get: () => trap('window.' + k) }); } catch(e) {}
+          });
+          try { Object.defineProperty(document, 'cookie', { get: () => trap('document.cookie'), set: () => trap('document.cookie') }); } catch(e) {}
+          ['fetch','XMLHttpRequest','WebSocket','EventSource'].forEach(k => { window[k] = function() { trap(k); }; });
+          window.onerror = (msg, src, line) => { send('VIOLATION', msg + ' (line ' + line + ')'); return true; };
+          console.log = (...a) => send('LOG', a.join(' '));
+        })();
+      <\/script>`;
+      const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;">`;
+      const baseStyle = `<style>*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;padding:${customApp.fullscreen ? '0' : '12px'};font-family:-apple-system,sans-serif;color:#fff;background:${customApp.bg || '#09090b'};user-select:none;overflow:hidden;}</style>`;
+      frame.srcdoc = `<!DOCTYPE html><html><head>${cspMeta}${baseStyle}${secBootstrap}</head><body>${customApp.html || ''}<script>${customApp.js || ''}<\/script></body></html>`;
+      body.appendChild(frame);
+      return;
+    }
+
     if (k === 'phone') {
-      let num = ''; const disp = mk('div', 'calc-disp', 'Введите номер'); disp.style.fontSize = '22px'; disp.style.textAlign = 'center';
+      let num = ''; const disp = mk('div', 'calc-disp', tr.phonePh); disp.style.fontSize = '22px'; disp.style.textAlign = 'center';
       const pad = mk('div', 'calc-grid'); pad.style.gridTemplateColumns = 'repeat(3, 1fr)';
       ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '⌫'].forEach(d => {
         const b = mk('button', 'calc-btn', d); b.style.borderRadius = '99px';
-        b.onclick = () => { num = d === '⌫' ? num.slice(0, -1) : num + d; disp.textContent = num || 'Введите номер'; };
+        b.onclick = () => { num = d === '⌫' ? num.slice(0, -1) : num + d; disp.textContent = num || tr.phonePh; };
         pad.appendChild(b);
       });
-      const call = mk('button', 'chip active', '📞 Позвонить'); Object.assign(call.style, { width: '100%', padding: '14px', marginTop: '12px', background: '#22c55e', borderRadius: '99px', fontSize: '15px' });
-      call.onclick = () => { if (num) disp.textContent = 'Вызов ' + num + '...'; };
+      const call = mk('button', 'chip active', '📞 ' + tr.phoneCall); Object.assign(call.style, { width: '100%', padding: '14px', marginTop: '12px', background: '#22c55e', borderRadius: '99px', fontSize: '15px' });
+      call.onclick = () => { if (num) disp.textContent = tr.phoneCalling + num + '...'; };
       body.append(disp, pad, call); return;
     }
     if (k === 'messages') {
       const list = mk('div', 'set-list');
-      [['Алексей', 'Привет! Как новая HyperFluxOS 1.6?', '12:41'], ['Дизайн-чат', 'Dynamic Island просто пушка 🔥', '11:15'], ['Оператор', 'Ваш тариф успешно продлён', 'Вчера']].forEach(m => {
+      [['Alex', 'HyperFluxOS 1.6 Pro 🔥', '12:41'], ['Design', 'Dynamic Island & Liquid Glass', '11:15'], ['System', 'Anti-Jailbreak Guard Active', '09:00']].forEach(m => {
         const c = mk('div', 'set-item'); c.innerHTML = '<div><div style="font-weight:700">' + m + '</div><div style="font-size:12px;opacity:0.7;margin-top:2px">' + m + '</div></div><small style="opacity:0.5">' + m + '</small>';
         list.appendChild(c);
       });
       body.appendChild(list); return;
     }
     if (k === 'browser') {
-      const bar = mk('input'); bar.placeholder = '🔍 Поиск или адрес сайта...';
+      const bar = mk('input'); bar.placeholder = tr.browserPh;
       Object.assign(bar.style, { width: '100%', padding: '12px 14px', borderRadius: '14px', border: 'none', background: 'var(--card-win)', color: 'inherit', marginBottom: '12px', fontSize: '14px' });
       const grid = mk('div', 'origin-tiles');
-      [['YouTube', 'Видео и стримы'], ['Telegram', 'Мессенджер'], ['GitHub', 'Репозитории'], ['Погода', 'Прогноз на неделю']].forEach(s => {
+      [['YouTube', 'Video'], ['Telegram', 'Chat'], ['GitHub', 'Code'], ['Weather', 'Forecast']].forEach(s => {
         const t = mk('div', 'origin-tile'); t.style.minHeight = '76px'; t.innerHTML = '<div class="origin-tile-title">' + s + '</div><div class="origin-tile-sub">' + s + '</div>';
         grid.appendChild(t);
       });
@@ -205,7 +477,7 @@
       body.appendChild(card); return;
     }
     if (k === 'files') {
-      const bar = mk('div', 'set-card'); bar.innerHTML = '<div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px"><span>Память устройства</span><span>48.2 / 128 ГБ</span></div><div style="height:8px;border-radius:99px;background:rgba(128,128,128,0.2);overflow:hidden"><div style="width:38%;height:100%;background:#3b82f6"></div></div>';
+      const bar = mk('div', 'set-card'); bar.innerHTML = '<div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px"><span>' + tr.walletMem + '</span><span>48.2 / 128 GB</span></div><div style="height:8px;border-radius:99px;background:rgba(128,128,128,0.2);overflow:hidden"><div style="width:38%;height:100%;background:#3b82f6"></div></div>';
       body.appendChild(bar); return;
     }
     if (k === 'calc') {
@@ -224,48 +496,43 @@
     }
     if (k === 'clock') {
       const watch = mk('div', 'sw-watch', fmtSw(HF.sw.ms)), row = mk('div', 'chip-row');
-      const bStart = mk('button', 'chip active', HF.sw.running ? 'Пауза' : 'Старт'), bReset = mk('button', 'chip', 'Сброс');
+      const bStart = mk('button', 'chip active', HF.sw.running ? tr.clockPause : tr.clockStart), bReset = mk('button', 'chip', tr.clockReset);
       const syncUi = () => {
         watch.textContent = fmtSw(HF.sw.ms); const di = $('diTimer'); if (di) di.textContent = fmtSw(HF.sw.ms);
         if (HF.islandEl && !HF.activeWin) HF.islandEl.classList.toggle('island-active', HF.sw.running || HF.sw.ms > 0);
       };
       bStart.onclick = () => {
-        if (HF.sw.running) { clearInterval(HF.sw.timer); HF.sw.running = false; bStart.textContent = 'Старт'; }
-        else { HF.sw.running = true; bStart.textContent = 'Пауза'; HF.sw.timer = setInterval(() => { HF.sw.ms += 100; syncUi(); }, 100); }
+        if (HF.sw.running) { clearInterval(HF.sw.timer); HF.sw.running = false; bStart.textContent = tr.clockStart; }
+        else { HF.sw.running = true; bStart.textContent = tr.clockPause; HF.sw.timer = setInterval(() => { HF.sw.ms += 100; syncUi(); }, 100); }
         syncUi();
       };
-      bReset.onclick = () => { clearInterval(HF.sw.timer); HF.sw.running = false; HF.sw.ms = 0; bStart.textContent = 'Старт'; if (HF.islandEl) HF.islandEl.classList.remove('island-active'); syncUi(); };
+      bReset.onclick = () => { clearInterval(HF.sw.timer); HF.sw.running = false; HF.sw.ms = 0; bStart.textContent = tr.clockStart; if (HF.islandEl) HF.islandEl.classList.remove('island-active'); syncUi(); };
       row.append(bStart, bReset); body.append(watch, row); return;
     }
     if (k === 'music') {
       const disc = mk('div', 'vinyl-disc'), ttl = mk('div', '', 'HyperFlux Synthwave • 128 BPM'); ttl.style.textAlign = 'center'; ttl.style.fontWeight = '700';
-      const btn = mk('button', 'chip active', 'Пауза / Играть'); btn.style.width = '100%'; btn.style.marginTop = '14px'; btn.style.padding = '10px';
+      const btn = mk('button', 'chip active', tr.musicToggle); btn.style.width = '100%'; btn.style.marginTop = '14px'; btn.style.padding = '10px';
       btn.onclick = () => disc.classList.toggle('paused');
       body.append(disc, ttl, btn); return;
     }
     if (k === 'weather') {
       const card = mk('div', 'vis-stage'); card.style.background = 'linear-gradient(135deg,#0284c7,#38bdf8)';
-      card.innerHTML = '<div class="vis-float" style="text-align:center"><div style="font-size:44px;font-weight:900">+24°</div><div style="font-size:12px;font-weight:700">Славянск-на-Кубани • Ясно</div></div>';
+      card.innerHTML = '<div class="vis-float" style="text-align:center"><div style="font-size:44px;font-weight:900">+24°</div><div style="font-size:12px;font-weight:700">' + tr.weatherCity + '</div></div>';
       body.appendChild(card); return;
     }
     if (k === 'compass') {
-      let deg = 0;
-      const dial = mk('div', 'compass-dial'), ndl = mk('div', 'compass-needle');
-      dial.appendChild(ndl);
-      const btn = mk('button', 'chip active', 'Калибровать азимут');
-      btn.style.width = '100%'; btn.style.padding = '10px';
+      let deg = 0; const dial = mk('div', 'compass-dial'), ndl = mk('div', 'compass-needle'); dial.appendChild(ndl);
+      const btn = mk('button', 'chip active', tr.compassBtn); btn.style.width = '100%'; btn.style.padding = '10px';
       btn.onclick = () => { deg += 65; ndl.style.transform = 'rotate(' + deg + 'deg)'; };
       body.append(dial, btn); return;
     }
     if (k === 'camera') {
       const f = mk('div', 'cam-finder'); f.innerHTML = '<div class="vis-orb-spin"></div>';
-      const sh = mk('button', 'cam-shutter');
-      sh.onclick = () => { f.style.opacity = '0.3'; setTimeout(() => f.style.opacity = '1', 120); };
+      const sh = mk('button', 'cam-shutter'); sh.onclick = () => { f.style.opacity = '0.3'; setTimeout(() => f.style.opacity = '1', 120); };
       body.append(f, sh); return;
     }
     if (k === 'notes') {
-      const ta = mk('textarea');
-      Object.assign(ta.style, { width: '100%', height: '260px', background: 'transparent', border: 'none', color: 'inherit', outline: 'none', fontSize: '15px' });
+      const ta = mk('textarea'); Object.assign(ta.style, { width: '100%', height: '260px', background: 'transparent', border: 'none', color: 'inherit', outline: 'none', fontSize: '15px' });
       ta.placeholder = tr.notePh; body.appendChild(ta); return;
     }
     const p = mk('p', '', HF.appName(k) + ' — ' + tr.appWorks); p.style.opacity = '0.7'; body.appendChild(p);
@@ -305,6 +572,7 @@
     pv.onclick = (e) => { if (e.target !== pv) return; const bs = modeRow.querySelectorAll('.chip'); bs[(Array.from(bs).findIndex(b => b.classList.contains('active')) + 1) % bs.length].click(); };
     controls.append(modeRow, applyBtn); pv.append(topBar, mock, controls); setPv('state-lock'); pv.classList.add('active');
   }
+
   HF.initSettings = (win) => {
     const root = win.querySelector('#sRoot'), sub = win.querySelector('#sSub'), hdr = win.querySelector('.win-header');
     const showBack = (title, toFunc) => { hdr.innerHTML = ''; const b = mk('button', 'win-back', '‹'); b.onclick = toFunc; hdr.append(b, mk('span', '', title)); };
@@ -317,26 +585,21 @@
 
       if (sec === 'about') {
         const hero = mk('div', 'vis-stage'); hero.style.background = 'linear-gradient(135deg,#1e1b4b,#311042)';
-        hero.innerHTML = '<div class="vis-float" style="text-align:center"><div style="font-size:26px;font-weight:900;color:#fff;text-shadow:0 0 24px #a855f7">HyperFluxOS 1.6 Pro</div><div style="font-size:11px;opacity:0.8">Dynamic Island • ColorOS Physics</div></div>';
+        hero.innerHTML = '<div class="vis-float" style="text-align:center"><div style="font-size:26px;font-weight:900;color:#fff;text-shadow:0 0 24px #a855f7">HyperFluxOS 1.6 Pro</div><div style="font-size:11px;opacity:0.8">Dynamic Island • Sandbox Guard</div></div>';
         sub.appendChild(hero);
         const nCard = mk('div', 'set-card'); nCard.appendChild(mk('span', 'set-label', tr.devName));
         const inp = mk('input'); inp.type = 'text'; inp.value = st.deviceName;
         Object.assign(inp.style, { width: '100%', padding: '10px', borderRadius: '10px', border: '1px solid rgba(128,128,128,0.3)', background: 'transparent', color: 'inherit', fontWeight: '700' });
         inp.oninput = (e) => { st.deviceName = e.target.value || 'Phone'; const sEl = win.querySelector('#aboutSubName'); if (sEl) sEl.textContent = st.deviceName; HF.saveState(); };
         nCard.appendChild(inp); sub.appendChild(nCard);
-        const links = mk('div', 'set-card');
-        links.style.display = 'flex'; links.style.flexDirection = 'column'; links.style.gap = '10px';
+        const links = mk('div', 'set-card'); links.style.display = 'flex'; links.style.flexDirection = 'column'; links.style.gap = '10px';
         links.appendChild(mk('span', 'set-label', tr.author));
         const mkLink = (txt, href, bg, col) => {
           const a = mk('a'); a.href = href; a.target = '_blank';
           Object.assign(a.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '11px 14px', borderRadius: '12px', background: bg, color: col, textDecoration: 'none', fontWeight: '700' });
-          a.append(mk('span', '', txt), mk('span', '', '↗'));
-          return a;
+          a.append(mk('span', '', txt), mk('span', '', '↗')); return a;
         };
-        links.append(
-          mkLink('Telegram: @you_unterstand', 'https://t.me/you_unterstand', 'rgba(59,130,246,0.15)', '#3b82f6'),
-          mkLink('TikTok: @lithuim_tech', 'https://www.tiktok.com/@lithuim_tech?_r=1&_t=ZS-9BlP1VTDtrR', 'rgba(239,68,68,0.15)', '#ef4444')
-        );
+        links.append(mkLink('Telegram: @you_unterstand', 'https://t.me/you_unterstand', 'rgba(59,130,246,0.15)', '#3b82f6'), mkLink('TikTok: @lithuim_tech', 'https://www.tiktok.com/@lithuim_tech?_r=1&_t=ZS-9BlP1VTDtrR', 'rgba(239,68,68,0.15)', '#ef4444'));
         sub.appendChild(links);
       } else if (sec === 'disp') {
         addCard(sub, tr.theme, [{ text: tr.light, act: !st.dark, fn: () => { st.dark = false; document.body.classList.remove('dark-theme'); HF.setContrast(true); HF.saveState(); it.click(); } }, { text: tr.dark, act: st.dark, fn: () => { st.dark = true; document.body.classList.add('dark-theme'); HF.setContrast(true); HF.saveState(); it.click(); } }]);
@@ -367,25 +630,34 @@
           { name: 'Голубые', c: ['linear-gradient(135deg,#0284c7,#0ea5e9)', 'linear-gradient(135deg,#2563eb,#3b82f6)', 'linear-gradient(135deg,#0891b2,#06b6d4)', 'linear-gradient(135deg,#38bdf8,#7dd3fc)'] },
           { name: 'Розовые', c: ['linear-gradient(135deg,#db2777,#ec4899)', 'linear-gradient(135deg,#e11d48,#f43f5e)', 'linear-gradient(135deg,#c026d3,#d946ef)', 'linear-gradient(135deg,#f472b6,#f9a8d4)'] },
           { name: 'Жёлтые', c: ['linear-gradient(135deg,#d97706,#f59e0b)', 'linear-gradient(135deg,#eab308,#facc15)', 'linear-gradient(135deg,#ea580c,#f97316)', 'linear-gradient(135deg,#fde047,#fef08a)'] }
-        ], (th, p) => { th.style.background = geoBg; const m = mk('div', 'mini-geo'); m.style.background = p.c; m.style.borderRadius = '6px'; m.style.top = '28%'; m.style.left = '26%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-geo', bg: geoBg, shapes: geoShapes, colors: p.c, count: 8 }), false);
+        ], (th, p) => { th.style.background = geoBg; const m = mk('div', 'mini-geo'); m.style.background = p.c[0]; m.style.borderRadius = '6px'; m.style.top = '28%'; m.style.left = '26%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-geo', bg: geoBg, shapes: geoShapes, colors: p.c, count: 8 }), false);
 
         addG(tSu, tr.catCrystal, [
-          { name: 'Аметист', bg: '#09090b', c: ['linear-gradient(135deg,rgba(168,85,247,0.6),rgba(56,189,248,0.25))', 'linear-gradient(135deg,rgba(236,72,153,0.5),rgba(99,102,241,0.2))'] },
-          { name: 'Ледник', bg: '#e0f2fe', c: ['linear-gradient(135deg,rgba(14,165,233,0.45),rgba(255,255,255,0.8))', 'linear-gradient(135deg,rgba(56,189,248,0.35),rgba(255,255,255,0.7))'] },
-          { name: 'Изумруд', bg: '#04120e', c: ['linear-gradient(135deg,rgba(16,185,129,0.55),rgba(6,182,212,0.2))', 'linear-gradient(135deg,rgba(52,211,153,0.45),rgba(16,185,129,0.15))'] }
-        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c; m.style.width = '36px'; m.style.height = '44px'; m.style.top = '24%'; m.style.left = '22%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-crystal', bg: p.bg, colors: p.c, count: 2 }), false);
+          { name: 'Аметист (Dark)', bg: '#09090b', c: ['linear-gradient(135deg,rgba(168,85,247,0.6),rgba(56,189,248,0.25))', 'linear-gradient(135deg,rgba(236,72,153,0.5),rgba(99,102,241,0.2))'] },
+          { name: 'Изумруд (Dark)', bg: '#04120e', c: ['linear-gradient(135deg,rgba(16,185,129,0.55),rgba(6,182,212,0.2))', 'linear-gradient(135deg,rgba(52,211,153,0.45),rgba(16,185,129,0.15))'] },
+          { name: 'Рубин (Dark)', bg: '#180508', c: ['linear-gradient(135deg,rgba(244,63,94,0.6),rgba(251,146,60,0.25))', 'linear-gradient(135deg,rgba(225,29,72,0.5),rgba(244,63,94,0.2))'] },
+          { name: 'Ледник (Light)', bg: '#e0f2fe', c: ['linear-gradient(135deg,rgba(14,165,233,0.45),rgba(255,255,255,0.8))', 'linear-gradient(135deg,rgba(56,189,248,0.35),rgba(255,255,255,0.7))'] },
+          { name: 'Розовый кварц (Light)', bg: '#fff1f2', c: ['linear-gradient(135deg,rgba(244,63,94,0.32),rgba(255,255,255,0.85))', 'linear-gradient(135deg,rgba(192,132,252,0.28),rgba(255,255,255,0.75))'] },
+          { name: 'Цитрин (Light)', bg: '#fefce8', c: ['linear-gradient(135deg,rgba(245,158,11,0.38),rgba(255,255,255,0.85))', 'linear-gradient(135deg,rgba(250,204,21,0.32),rgba(255,255,255,0.75))'] }
+        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c[0]; m.style.width = '36px'; m.style.height = '44px'; m.style.top = '24%'; m.style.left = '22%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-crystal', bg: p.bg, colors: p.c, count: 2 }), false);
 
         addG(tSu, tr.catOrbit, [
           { name: 'Гелиос', bg: '#050816', c: ['radial-gradient(circle,#fde047,#f97316)', '#38bdf8', '#f43f5e', '#a855f7'] },
-          { name: 'Крио', bg: '#041418', c: ['radial-gradient(circle,#67e8f9,#0284c7)', '#34d399', '#818cf8', '#f8fafc'] },
-          { name: 'Красный карлик', bg: '#180508', c: ['radial-gradient(circle,#fb7185,#dc2626)', '#fbbf24', '#38bdf8', '#e2e8f0'] }
-        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c; m.style.borderRadius = '50%'; m.style.top = '32%'; m.style.left = '28%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-orbit', bg: p.bg, colors: p.c, count: 4 }), false);
+          { name: 'Крио-система', bg: '#041418', c: ['radial-gradient(circle,#67e8f9,#0284c7)', '#34d399', '#818cf8', '#f8fafc'] },
+          { name: 'Красный карлик', bg: '#180508', c: ['radial-gradient(circle,#fb7185,#dc2626)', '#fbbf24', '#38bdf8', '#e2e8f0'] },
+          { name: 'Дневное небо', bg: '#e0f2fe', c: ['radial-gradient(circle,#f59e0b,#ea580c)', '#0284c7', '#10b981', '#6366f1'] },
+          { name: 'Пастель', bg: '#faf5ff', c: ['radial-gradient(circle,#c084fc,#9333ea)', '#38bdf8', '#f472b6', '#fbbf24'] },
+          { name: 'Утро', bg: '#fffbeb', c: ['radial-gradient(circle,#fb923c,#ea580c)', '#14b8a6', '#3b82f6', '#ec4899'] }
+        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c[0]; m.style.borderRadius = '50%'; m.style.top = '32%'; m.style.left = '28%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-orbit', bg: p.bg, colors: p.c, count: 4 }), false);
 
         addG(tSu, tr.catMono, [
-          { name: 'Неон', bg: '#09090b', c: ['linear-gradient(180deg,#06b6d4,#1d4ed8)', 'linear-gradient(180deg,#a855f7,#ec4899)', 'linear-gradient(180deg,#10b981,#047857)'] },
+          { name: 'Неон-грани', bg: '#09090b', c: ['linear-gradient(180deg,#06b6d4,#1d4ed8)', 'linear-gradient(180deg,#a855f7,#ec4899)', 'linear-gradient(180deg,#10b981,#047857)'] },
+          { name: 'Золото', bg: '#141008', c: ['linear-gradient(180deg,#fde047,#d97706)', 'linear-gradient(180deg,#fb923c,#b45309)', 'linear-gradient(180deg,#facc15,#a16207)'] },
+          { name: 'Обсидиан', bg: '#0f172a', c: ['linear-gradient(180deg,#f43f5e,#9f1239)', 'linear-gradient(180deg,#6366f1,#312e81)', 'linear-gradient(180deg,#38bdf8,#0369a1)'] },
           { name: 'Серебро', bg: '#f1f5f9', c: ['linear-gradient(180deg,#94a3b8,#cbd5e1)', 'linear-gradient(180deg,#38bdf8,#0284c7)', 'linear-gradient(180deg,#64748b,#94a3b8)'] },
-          { name: 'Золото', bg: '#141008', c: ['linear-gradient(180deg,#fde047,#d97706)', 'linear-gradient(180deg,#fb923c,#b45309)', 'linear-gradient(180deg,#facc15,#a16207)'] }
-        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c; m.style.width = '14px'; m.style.height = '54px'; m.style.top = '22%'; m.style.left = '38%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-mono', bg: p.bg, colors: p.c, count: 3 }), false);
+          { name: 'Белый мрамор', bg: '#ffffff', c: ['linear-gradient(180deg,#e2e8f0,#94a3b8)', 'linear-gradient(180deg,#fda4af,#f43f5e)', 'linear-gradient(180deg,#fde047,#eab308)'] },
+          { name: 'Лазурь', bg: '#f0f9ff', c: ['linear-gradient(180deg,#7dd3fc,#0284c7)', 'linear-gradient(180deg,#a5b4fc,#4f46e5)', 'linear-gradient(180deg,#6ee7b7,#059669)'] }
+        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c[0]; m.style.width = '14px'; m.style.height = '54px'; m.style.top = '22%'; m.style.left = '38%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-mono', bg: p.bg, colors: p.c, count: 3 }), false);
 
         addG(tSu, tr.catPrism, [
           { name: 'Обсидиан', bg: '#09090b', c: ['linear-gradient(135deg,rgba(56,189,248,0.45),rgba(168,85,247,0.2))', 'linear-gradient(135deg,rgba(236,72,153,0.4),rgba(59,130,246,0.15))'] },
@@ -394,7 +666,8 @@
           { name: 'Жемчуг', bg: '#f1f5f9', c: ['linear-gradient(135deg,rgba(148,163,184,0.4),rgba(255,255,255,0.8))', 'linear-gradient(135deg,rgba(56,189,248,0.28),rgba(255,255,255,0.7))'] },
           { name: 'Ледяная мята', bg: '#ecfdf5', c: ['linear-gradient(135deg,rgba(16,185,129,0.35),rgba(255,255,255,0.8))', 'linear-gradient(135deg,rgba(6,182,212,0.3),rgba(255,255,255,0.7))'] },
           { name: 'Розовый кварц', bg: '#fff1f2', c: ['linear-gradient(135deg,rgba(244,63,94,0.32),rgba(255,255,255,0.8))', 'linear-gradient(135deg,rgba(192,132,252,0.28),rgba(255,255,255,0.7))'] }
-        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c; m.style.width = '38px'; m.style.height = '38px'; m.style.borderRadius = '8px'; m.style.top = '24%'; m.style.left = '20%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-prism', bg: p.bg, colors: p.c, count: 2 }), false);
+        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c[0]; m.style.width = '38px'; m.style.height = '38px'; m.style.borderRadius = '8px'; m.style.top = '24%'; m.style.left = '20%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-prism', bg: p.bg, colors: p.c, count: 2 }), false);
+
         addG(tSu, tr.catNebula, [
           { name: 'Орион', bg: '#050816', c: ['#3b82f6', '#93c5fd', '#6366f1'] },
           { name: 'Сверхновая', bg: '#120804', c: ['#f97316', '#fde047', '#ef4444'] },
@@ -402,16 +675,16 @@
           { name: 'Маджента', bg: '#140512', c: ['#ec4899', '#f9a8d4', '#a855f7'] },
           { name: 'Ультрафиолет', bg: '#0b0518', c: ['#8b5cf6', '#c4b5fd', '#ec4899'] },
           { name: 'Тёмная материя', bg: '#09090b', c: ['#a1a1aa', '#ffffff', '#52525b'] }
-        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.borderRadius = '50%'; m.style.width = '34px'; m.style.height = '34px'; m.style.top = '30%'; m.style.left = '24%'; m.style.border = '2px solid ' + p.c; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-nebula', bg: p.bg, colors: p.c, count: 3 }), false);
+        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.borderRadius = '50%'; m.style.width = '34px'; m.style.height = '34px'; m.style.top = '30%'; m.style.left = '24%'; m.style.border = '2px solid ' + p.c[0]; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-nebula', bg: p.bg, colors: p.c, count: 3 }), false);
 
         addG(tSu, tr.catWaves, [
-          { name: 'Индиго', bg: '#0f172a', c: ['linear-gradient(135deg,#3b82f6,#1d4ed8)', 'linear-gradient(135deg,#6366f1,#4338ca)'] },
+          { name: 'Ночной индиго', bg: '#0f172a', c: ['linear-gradient(135deg,#3b82f6,#1d4ed8)', 'linear-gradient(135deg,#6366f1,#4338ca)'] },
           { name: 'Вулкан', bg: '#180909', c: ['linear-gradient(135deg,#ef4444,#b91c1c)', 'linear-gradient(135deg,#f97316,#c2410c)'] },
           { name: 'Неон океан', bg: '#041418', c: ['linear-gradient(135deg,#06b6d4,#0e7490)', 'linear-gradient(135deg,#10b981,#047857)'] },
           { name: 'Утренний шёлк', bg: '#fefce8', c: ['linear-gradient(135deg,#fde047,#facc15)', 'linear-gradient(135deg,#fdba74,#fb923c)'] },
           { name: 'Лаванда', bg: '#f5f3ff', c: ['linear-gradient(135deg,#c4b5fd,#a78bfa)', 'linear-gradient(135deg,#f0abfc,#e879f9)'] },
           { name: 'Мятный бриз', bg: '#ecfdf5', c: ['linear-gradient(135deg,#6ee7b7,#34d399)', 'linear-gradient(135deg,#7dd3fc,#38bdf8)'] }
-        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c; m.style.width = '140%'; m.style.height = '42px'; m.style.borderRadius = '40%'; m.style.bottom = '14%'; m.style.left = '-20%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-waves', bg: p.bg, colors: p.c, count: 2 }), false);
+        ], (th, p) => { th.style.background = p.bg; const m = mk('div', 'mini-geo'); m.style.background = p.c[0]; m.style.width = '140%'; m.style.height = '42px'; m.style.borderRadius = '40%'; m.style.bottom = '14%'; m.style.left = '-20%'; th.appendChild(m); }, (p) => setSuperStage({ mode: 'mode-waves', bg: p.bg, colors: p.c, count: 2 }), false);
 
         addG(tSu, tr.catRings, [
           { name: 'Пульсар', bg: '#09090b', c: ['#22d3ee', '#06b6d4', '#0284c7'] },
@@ -425,19 +698,21 @@
         addG(tSu, tr.catEclipse, [
           { name: 'Огненное', bg: 'radial-gradient(circle,#1c1917,#09090b)', c1: 'radial-gradient(circle,#f97316,#dc2626 85%)', c2: 'radial-gradient(circle,#fbbf24,#ea580c 85%)' },
           { name: 'Неоновая корона', bg: 'radial-gradient(circle,#1e1b4b,#09090b)', c1: 'radial-gradient(circle,#06b6d4,#3b82f6 85%)', c2: 'radial-gradient(circle,#a855f7,#6366f1 85%)' },
-          { name: 'Лунный титан', bg: 'radial-gradient(circle,#18181b,#000)', c1: 'radial-gradient(circle,#e2e8f0,#64748b 85%)', c2: 'radial-gradient(circle,#38bdf8,#0284c7 85%)' },
+          { name: 'Багровое', bg: 'radial-gradient(circle,#180508,#09090b)', c1: 'radial-gradient(circle,#e11d48,#881337 85%)', c2: 'radial-gradient(circle,#fb7185,#be123c 85%)' },
           { name: 'Дневная корона', bg: 'linear-gradient(160deg,#fffbeb,#fef3c7)', c1: 'radial-gradient(circle,#fb923c,#f97316 85%)', c2: 'radial-gradient(circle,#fde047,#f59e0b 85%)' },
-          { name: 'Утренний персик', bg: 'linear-gradient(160deg,#fff1f2,#ffe4e6)', c1: 'radial-gradient(circle,#fb7185,#f43f5e 85%)', c2: 'radial-gradient(circle,#fdba74,#fb923c 85%)' },
-          { name: 'Небесный кварц', bg: 'linear-gradient(160deg,#f0f9ff,#e0f2fe)', c1: 'radial-gradient(circle,#38bdf8,#0284c7 85%)', c2: 'radial-gradient(circle,#818cf8,#6366f1 85%)' }
+          { name: 'Лазурное', bg: 'linear-gradient(160deg,#f0f9ff,#bae6fd)', c1: 'radial-gradient(circle,#38bdf8,#0284c7 85%)', c2: 'radial-gradient(circle,#818cf8,#4f46e5 85%)' },
+          { name: 'Розовый рассвет', bg: 'linear-gradient(160deg,#fff1f2,#fecdd3)', c1: 'radial-gradient(circle,#fb7185,#e11d48 85%)', c2: 'radial-gradient(circle,#f472b6,#db2777 85%)' }
         ], (th, p) => { th.style.background = p.bg; const o = mk('div', 'mini-geo'); o.style.borderRadius = '50%'; o.style.background = p.c1; o.style.top = '25%'; o.style.left = '24%'; th.appendChild(o); }, (p) => setSuperEclipse(p.bg, p.c1, p.c2), false);
 
         addG(tSu, tr.catAurora, [
           { name: 'Изумрудная ночь', bg: 'linear-gradient(180deg,#020617,#0f172a)', w1: 'linear-gradient(90deg,transparent,#10b981,#06b6d4,transparent)', w2: 'linear-gradient(90deg,transparent,#34d399,#3b82f6,transparent)' },
           { name: 'Фиолетовый рассвет', bg: 'linear-gradient(180deg,#1e1b4b,#09090b)', w1: 'linear-gradient(90deg,transparent,#a855f7,#ec4899,transparent)', w2: 'linear-gradient(90deg,transparent,#6366f1,#f43f5e,transparent)' },
-          { name: 'Ледяной рассвет', bg: 'linear-gradient(180deg,#e0f2fe,#f8fafc)', w1: 'linear-gradient(90deg,transparent,#38bdf8,#818cf8,transparent)', w2: 'linear-gradient(90deg,transparent,#2dd4bf,#60a5fa,transparent)' }
+          { name: 'Солнечный шторм', bg: 'linear-gradient(180deg,#180909,#09090b)', w1: 'linear-gradient(90deg,transparent,#f97316,#facc15,transparent)', w2: 'linear-gradient(90deg,transparent,#ef4444,#fb923c,transparent)' },
+          { name: 'Ледяной рассвет', bg: 'linear-gradient(180deg,#e0f2fe,#f8fafc)', w1: 'linear-gradient(90deg,transparent,#38bdf8,#818cf8,transparent)', w2: 'linear-gradient(90deg,transparent,#2dd4bf,#60a5fa,transparent)' },
+          { name: 'Мятное утро', bg: 'linear-gradient(180deg,#ecfdf5,#f0fdfa)', w1: 'linear-gradient(90deg,transparent,#10b981,#2dd4bf,transparent)', w2: 'linear-gradient(90deg,transparent,#34d399,#38bdf8,transparent)' },
+          { name: 'Сакура', bg: 'linear-gradient(180deg,#fff1f2,#fdf2f8)', w1: 'linear-gradient(90deg,transparent,#f43f5e,#ec4899,transparent)', w2: 'linear-gradient(90deg,transparent,#fb7185,#c084fc,transparent)' }
         ], (th, p) => { th.style.background = p.bg; const w = mk('div', 'mini-geo'); w.style.background = p.w1; w.style.width = '140%'; w.style.left = '-20%'; w.style.top = '40%'; th.appendChild(w); }, (p) => setSuperAurora(p.bg, p.w1, p.w2), false);
-        sub.append(tSt, tSu);
-      } else if (sec === 'theme') {
+        sub.append(tSt, tSu);      } else if (sec === 'theme') {
         const renderThemeHub = () => {
           sub.innerHTML = ''; showBack(tr.sTheme, backToRoot);
           const grid = mk('div', 'origin-tiles');
@@ -454,6 +729,8 @@
             mkTile(tr.subGlass, tr.subGlassSub, true, () => openSubTheme('glass'))
           );
           sub.appendChild(grid);
+
+
         };
         const openSubTheme = (mode) => {
           const titles = { icons: tr.subIcons, lock: tr.subLock, widgets: tr.subWidgets, anim: tr.subAnim, glass: tr.subGlass };
@@ -478,34 +755,18 @@
               { text: tr.rnd, act: st.radius === '28px', fn: () => { st.radius = '28px'; document.documentElement.style.setProperty('--icon-radius', '28px'); HF.saveState(); openSubTheme('icons'); } }
             ]);
           } else if (mode === 'lock') {
-            const vis = mk('div', 'vis-stage'); vis.style.background = 'linear-gradient(160deg,#09090b,#1e293b)';
-            const vC = mk('div');
-            Object.assign(vC.style, { display: 'flex', flexDirection: st.lockVert ? 'column' : 'row', alignItems: 'center', fontSize: Math.round(st.lockSize * 0.65) + 'px', fontWeight: $('lockTime').style.fontWeight || '700', lineHeight: '0.9' });
-            const vH = mk('span', '', $('lockH').textContent); vH.style.color = $('lockH').style.color || '#ffffff';
-            const vM = mk('span', '', $('lockM').textContent); vM.style.color = $('lockM').style.color || '#ef4444';
-            if (st.clockGlow) { vH.style.textShadow = '0 0 18px ' + vH.style.color; vM.style.textShadow = '0 0 18px ' + vM.style.color; }
-            vC.append(vH, mk('span', '', st.lockVert ? '' : ':'), vM); vis.appendChild(vC); sub.appendChild(vis);
-
             addCard(sub, tr.aodOn, [{ text: tr.on, act: st.aodEnabled, fn: () => { st.aodEnabled = true; HF.saveState(); openSubTheme('lock'); } }, { text: tr.off, act: !st.aodEnabled, fn: () => { st.aodEnabled = false; HF.saveState(); openSubTheme('lock'); } }]);
             addCard(sub, tr.aodWall, [{ text: tr.on, act: st.aodWallpaper, fn: () => { st.aodWallpaper = true; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('lock'); } }, { text: tr.off, act: !st.aodWallpaper, fn: () => { st.aodWallpaper = false; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('lock'); } }]);
+            addCard(sub, tr.lPos, [{ text: tr.top, act: st.lockPos === 'pos-top', fn: () => { st.lockPos = 'pos-top'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-top'); HF.saveState(); openSubTheme('lock'); } }, { text: tr.mid, act: st.lockPos === 'pos-mid', fn: () => { st.lockPos = 'pos-mid'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-mid'); HF.saveState(); openSubTheme('lock'); } }, { text: tr.bot, act: st.lockPos === 'pos-bot', fn: () => { st.lockPos = 'pos-bot'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-bot'); HF.saveState(); openSubTheme('lock'); } }]);
+            addCard(sub, tr.alignW, [{ text: tr.left, fn: () => { D.clockBox.style.alignItems = 'flex-start'; D.clockBox.style.textAlign = 'left'; HF.saveState(); } }, { text: tr.center, fn: () => { D.clockBox.style.alignItems = 'center'; D.clockBox.style.textAlign = 'center'; HF.saveState(); } }, { text: tr.right, fn: () => { D.clockBox.style.alignItems = 'flex-end'; D.clockBox.style.textAlign = 'right'; HF.saveState(); } }]);
+            addCard(sub, tr.lView, [{ text: tr.hor, fn: () => { st.lockVert = false; D.clockBox.classList.remove('vertical'); HF.saveState(); } }, { text: tr.ver, fn: () => { st.lockVert = true; D.clockBox.classList.add('vertical'); HF.saveState(); } }]);
             addCard(sub, tr.cMode, [{ text: tr.cOne, act: !st.clockTwoColor, fn: () => { st.clockTwoColor = false; $('lockM').style.color = $('lockH').style.color; HF.render(); openSubTheme('lock'); } }, { text: tr.cTwo, act: st.clockTwoColor, fn: () => { st.clockTwoColor = true; HF.saveState(); openSubTheme('lock'); } }]);
             const cC = mk('div', 'set-card'), cR = mk('div', 'chip-row');
-            const mkP = (lbl, cur, cb) => {
-              const l = mk('label', 'color-picker-btn', lbl + ' '), i = mk('input'); i.type = 'color'; i.value = cur;
-              i.oninput = (e) => { cb(e.target.value); vH.style.color = $('lockH').style.color; vM.style.color = $('lockM').style.color; HF.render(); };
-              l.appendChild(i); return l;
-            };
+            const mkP = (lbl, cur, cb) => { const l = mk('label', 'color-picker-btn', lbl + ' '), i = mk('input'); i.type = 'color'; i.value = cur; i.oninput = (e) => { cb(e.target.value); HF.render(); }; l.appendChild(i); return l; };
             cR.appendChild(mkP(tr.cPickH, '#ffffff', (v) => { $('lockH').style.color = v; if (!st.clockTwoColor) $('lockM').style.color = v; }));
             if (st.clockTwoColor) cR.appendChild(mkP(tr.cPickM, '#ef4444', (v) => { $('lockM').style.color = v; }));
             cC.appendChild(cR); sub.appendChild(cC);
             addCard(sub, tr.cGlow, [{ text: tr.on, act: st.clockGlow, fn: () => { st.clockGlow = true; HF.render(); openSubTheme('lock'); } }, { text: tr.off, act: !st.clockGlow, fn: () => { st.clockGlow = false; HF.render(); openSubTheme('lock'); } }]);
-            addCard(sub, tr.lPos, [{ text: tr.top, fn: () => { st.lockPos = 'pos-top'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-top'); HF.saveState(); } }, { text: tr.mid, fn: () => { st.lockPos = 'pos-mid'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-mid'); HF.saveState(); } }, { text: tr.bot, fn: () => { st.lockPos = 'pos-bot'; D.clockBox.classList.remove('pos-top', 'pos-mid', 'pos-bot'); D.clockBox.classList.add('pos-bot'); HF.saveState(); } }]);
-            addCard(sub, tr.lView, [{ text: tr.hor, fn: () => { st.lockVert = false; D.clockBox.classList.remove('vertical'); HF.saveState(); openSubTheme('lock'); } }, { text: tr.ver, fn: () => { st.lockVert = true; D.clockBox.classList.add('vertical'); HF.saveState(); openSubTheme('lock'); } }]);
-            const szC = mk('div', 'set-card'); szC.appendChild(mk('span', 'set-label', tr.cSize + ' (' + st.lockSize + 'px)'));
-            const szR = mk('input'); szR.type = 'range'; szR.min = 44; szR.max = 96; szR.value = st.lockSize;
-            szR.oninput = (e) => { st.lockSize = Number(e.target.value); $('lockTime').style.fontSize = st.lockSize + 'px'; szC.querySelector('.set-label').textContent = tr.cSize + ' (' + st.lockSize + 'px)'; HF.saveState(); };
-            szC.appendChild(szR); sub.appendChild(szC);
-            addCard(sub, tr.fontW, [{ text: tr.thin, fn: () => { $('lockTime').style.fontWeight = '200'; HF.render(); } }, { text: tr.bold, fn: () => { $('lockTime').style.fontWeight = '700'; HF.render(); } }]);
           } else if (mode === 'widgets') {
             addCard(sub, tr.wClock, [{ text: tr.add, fn: () => { if (!st.pages.some(pg => pg.some(x => x && x.type === 'widget'))) { st.pages[0][0] = { type: 'widget', key: 'clock_w' }; HF.render(); } } }, { text: tr.del, fn: () => { st.pages.forEach(pg => pg.forEach((x, idx) => { if (x && x.type === 'widget') pg[idx] = null; })); HF.render(); } }, { text: st.widgetVert ? tr.toHor : tr.toVer, fn: () => { st.widgetVert = !st.widgetVert; HF.render(); openSubTheme('widgets'); } }]);
             addCard(sub, tr.wGlass, [{ text: tr.wTrans, act: !st.widgetGlass, fn: () => { st.widgetGlass = false; HF.render(); openSubTheme('widgets'); } }, { text: tr.wBlur, act: st.widgetGlass, fn: () => { st.widgetGlass = true; HF.render(); openSubTheme('widgets'); } }]);
@@ -513,8 +774,11 @@
             addCard(sub, tr.budgetMode, [{ text: tr.off, act: !st.budgetMode, fn: () => { st.budgetMode = false; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('anim'); } }, { text: tr.on, act: st.budgetMode, fn: () => { st.budgetMode = true; HF.applyVisualPrefs(); HF.saveState(); openSubTheme('anim'); } }]);
             addCard(sub, tr.enhAnim, [{ text: tr.on, act: st.enhAnim, fn: () => { st.enhAnim = true; HF.saveState(); openSubTheme('anim'); } }, { text: tr.off, act: !st.enhAnim, fn: () => { st.enhAnim = false; HF.saveState(); openSubTheme('anim'); } }]);
             addCard(sub, tr.enhTex, [{ text: tr.on, act: st.enhTex, fn: () => { st.enhTex = true; HF.blurLayer.classList.add('active'); HF.saveState(); openSubTheme('anim'); } }, { text: tr.off, act: !st.enhTex, fn: () => { st.enhTex = false; HF.blurLayer.classList.remove('active'); HF.saveState(); openSubTheme('anim'); } }]);
-            addCard(sub, tr.unlockAnim, [{ text: tr.uSlide, act: st.unlockFx === 'slide', fn: () => { st.unlockFx = 'slide'; HF.saveState(); openSubTheme('anim'); } }, { text: tr.uCasc, act: st.unlockFx === 'cascade', fn: () => { st.unlockFx = 'cascade'; HF.saveState(); openSubTheme('anim'); } }, { text: tr.uZoom, act: st.unlockFx === 'zoom', fn: () => { st.unlockFx = 'zoom'; HF.saveState(); openSubTheme('anim'); } }]);
-            addCard(sub, tr.animSpd, [{ text: tr.fast, fn: () => { st.speed = 0.65; document.documentElement.style.setProperty('--anim-speed', 0.65); HF.saveState(); } }, { text: tr.std, fn: () => { st.speed = 1.0; document.documentElement.style.setProperty('--anim-speed', 1.0); HF.saveState(); } }, { text: tr.slow, fn: () => { st.speed = 2.0; document.documentElement.style.setProperty('--anim-speed', 2.0); HF.saveState(); } }]);
+            addCard(sub, tr.animSpd, [
+              { text: tr.fast, act: st.speed === 0.75, fn: () => { st.speed = 0.75; document.documentElement.style.setProperty('--anim-speed', 0.75); HF.saveState(); openSubTheme('anim'); } },
+              { text: tr.std, act: st.speed === 1, fn: () => { st.speed = 1; document.documentElement.style.setProperty('--anim-speed', 1); HF.saveState(); openSubTheme('anim'); } },
+              { text: tr.slow, act: st.speed === 1.45, fn: () => { st.speed = 1.45; document.documentElement.style.setProperty('--anim-speed', 1.45); HF.saveState(); openSubTheme('anim'); } }
+            ]);
             addCard(sub, tr.nav, [{ text: tr.gest, act: D.gestZone.style.display !== 'none', fn: () => { D.gestZone.style.display = 'flex'; $('navButtons').style.display = 'none'; HF.saveState(); openSubTheme('anim'); } }, { text: tr.btns3, act: D.gestZone.style.display === 'none', fn: () => { D.gestZone.style.display = 'none'; $('navButtons').style.display = 'flex'; HF.saveState(); openSubTheme('anim'); } }]);
           } else {
             const vis = mk('div', 'vis-stage'); vis.style.background = 'linear-gradient(135deg,#ec4899,#3b82f6)';
@@ -525,20 +789,46 @@
         };
         renderThemeHub();
       } else if (sec === 'pass') {
-        addCard(sub, tr.fpAnim, [{ text: tr.fpClean, act: st.fpFx === 'fx-clean', fn: () => { st.fpFx = 'fx-clean'; HF.saveState(); it.click(); } }, { text: tr.fpCyber, act: st.fpFx === 'fx-cyber', fn: () => { st.fpFx = 'fx-cyber'; HF.saveState(); it.click(); } }, { text: tr.fpSolar, act: st.fpFx === 'fx-solar', fn: () => { st.fpFx = 'fx-solar'; HF.saveState(); it.click(); } }, { text: tr.fpQuant, act: st.fpFx === 'fx-quantum', fn: () => { st.fpFx = 'fx-quantum'; HF.saveState(); it.click(); } }]);
-        addCard(sub, tr.pinTitle, [{ text: tr.pinOff, act: !st.pinCode, fn: () => { st.pinCode = ''; HF.saveState(); it.click(); } }, { text: tr.pinSet, act: !!st.pinCode, fn: () => { st.pinCode = '1234'; HF.saveState(); it.click(); } }]);
+        addCard(sub, tr.fpAnim, [
+          { text: tr.fpClean, act: st.fpFx === 'fx-clean', fn: () => { st.fpFx = 'fx-clean'; HF.saveState(); it.click(); } },
+          { text: tr.fpCyber, act: st.fpFx === 'fx-cyber', fn: () => { st.fpFx = 'fx-cyber'; HF.saveState(); it.click(); } },
+          { text: tr.fpSolar, act: st.fpFx === 'fx-solar', fn: () => { st.fpFx = 'fx-solar'; HF.saveState(); it.click(); } },
+          { text: tr.fpQuant, act: st.fpFx === 'fx-quantum', fn: () => { st.fpFx = 'fx-quantum'; HF.saveState(); it.click(); } }
+        ]);
+        addCard(sub, tr.pinTitle, [
+          { text: tr.pinOff, act: !st.pinCode, fn: () => { st.pinCode = ''; HF.saveState(); it.click(); } },
+          { text: tr.pinSet, act: !!st.pinCode, fn: () => { st.pinCode = '1234'; HF.saveState(); it.click(); } }
+        ]);
       } else if (sec === 'utils') {
-        const rC = mk('div', 'set-card'); rC.appendChild(mk('span', 'set-label', tr.uRadius)); const rR = mk('input'); rR.type = 'range'; rR.min = 0; rR.max = 46; rR.value = st.frameRadius; rR.oninput = (e) => { st.frameRadius = Number(e.target.value); HF.applyVisualPrefs(); HF.saveState(); }; rC.appendChild(rR); sub.appendChild(rC);
-        const bC = mk('div', 'set-card'); bC.appendChild(mk('span', 'set-label', tr.uBezel)); const bR = mk('input'); bR.type = 'range'; bR.min = 2; bR.max = 16; bR.value = st.bezelWidth; bR.oninput = (e) => { st.bezelWidth = Number(e.target.value); HF.applyVisualPrefs(); HF.saveState(); }; bC.appendChild(bR); sub.appendChild(bC);
-addCard(sub, tr.restore, [{ text: tr.resetBtn, danger: true, full: true, fn: () => { localStorage.removeItem('hyperflux_save_v16p'); location.reload(); } }]);
-} else if (sec === 'lang') {
-addCard(sub, tr.langTitle, [{ text: 'Русский (RU)', act: st.lang === 'ru', fn: () => { st.lang = 'ru'; HF.render(); HF.closeWin(0); } }, { text: 'English (EN)', act: st.lang === 'en', fn: () => { st.lang = 'en'; HF.render(); HF.closeWin(0); } }]);
-}
-});
-};
+        const rC = mk('div', 'set-card'); rC.appendChild(mk('span', 'set-label', tr.uRadius));
+        const rR = mk('input'); rR.type = 'range'; rR.min = 0; rR.max = 46; rR.value = st.frameRadius;
+        rR.oninput = (e) => { st.frameRadius = Number(e.target.value); HF.applyVisualPrefs(); HF.saveState(); };
+        rC.appendChild(rR); sub.appendChild(rC);
+        const bC = mk('div', 'set-card'); bC.appendChild(mk('span', 'set-label', tr.uBezel));
+        const bR = mk('input'); bR.type = 'range'; bR.min = 2; bR.max = 16; bR.value = st.bezelWidth;
+        bR.oninput = (e) => { st.bezelWidth = Number(e.target.value); HF.applyVisualPrefs(); HF.saveState(); };
+        bC.appendChild(bR); sub.appendChild(bC);
+        addCard(sub, tr.restore, [{ text: tr.resetBtn, danger: true, full: true, fn: () => { localStorage.removeItem('hyperflux_save_v16p'); location.reload(); } }]);
+      } else if (sec === 'lang') {
+        addCard(sub, tr.langTitle, [
+          { text: 'Русский (RU)', act: st.lang === 'ru', fn: () => { st.lang = 'ru'; HF.render(); HF.closeWin(0); } },
+          { text: 'English (EN)', act: st.lang === 'en', fn: () => { st.lang = 'en'; HF.render(); HF.closeWin(0); } },
+          { text: '中文 (ZH)', act: st.lang === 'zh', fn: () => { st.lang = 'zh'; HF.render(); HF.closeWin(0); } }
+        ]);
+      }
+    });
+  };
   $('wallpaperInput').onchange = (e) => {
-    const f = e.target.files.item(0); if (!f) return; const r = new FileReader();
-    r.onload = (ev) => { st.wallMode = 'image'; curStageCfg = null; hideAllSuperWalls(); D.wall.style.backgroundImage = 'url(' + ev.target.result + ')'; HF.saveState(); };
+    const f = e.target.files.item(0);
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      st.wallMode = 'image';
+      curStageCfg = null;
+      hideAllSuperWalls();
+      D.wall.style.backgroundImage = 'url(' + ev.target.result + ')';
+      HF.saveState();
+    };
     r.readAsDataURL(f);
   };
 
@@ -561,52 +851,40 @@ addCard(sub, tr.langTitle, [{ text: 'Русский (RU)', act: st.lang === 'ru'
       const el = HF.activeWin.el;
       if (!gestMoved) {
         gestMoved = true;
-        // Мгновенно отключаем CSS-переход на время ведения пальцем, чтобы не было лага/залипания
-el.style.transitionProperty = 'top, left, width, height, border-radius, opacity';
+        el.style.transitionProperty = 'top, left, width, height, border-radius, opacity';
         el.style.transformOrigin = 'center center';
       }
       if (HF.activeWin.budgetGest) {
         el.style.transform = 'translate3d(0, ' + (-dy * 0.8) + 'px, 0)';
       } else {
-        const progress = Math.min(dy / 420, 1);
-        const scale = Math.max(0.68, 1 - progress * 0.28);
+        const progress = Math.min(dy / 420, 1), scale = Math.max(0.68, 1 - progress * 0.28);
         el.style.transform = 'translate3d(' + (dx * 0.45) + 'px, ' + (-dy * 0.58) + 'px, 0) scale(' + scale + ')';
         el.style.borderRadius = (20 + progress * 16) + 'px';
         if (st.enhTex) HF.blurLayer.style.opacity = String(Math.max(0, 1 - progress * 1.3));
       }
     }
   });
-
   const finishGesture = (e) => {
-    if (!drag) return;
-    drag = false;
-    const dy = sy - e.clientY;
+    if (!drag) return; drag = false; const dy = sy - e.clientY;
     if (HF.activeWin) {
       const el = HF.activeWin.el;
-      el.style.removeProperty('transition');
-      if (dy > 16 || peakVelY > 0.35 || !gestMoved) {
-        HF.closeWin(peakVelY);
-      } else {
+      el.style.transitionProperty = '';
+      if (dy > 16 || peakVelY > 0.35 || !gestMoved) HF.closeWin(peakVelY);
+      else {
         HF.blurLayer.style.opacity = '';
-        Object.assign(el.style, {
-          top: '0px', left: '0px', width: '100%', height: '100%',
-          borderRadius: HF.getScreenRadius(), transform: 'none'
-        });
+        Object.assign(el.style, { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: HF.getScreenRadius(), transform: 'none' });
       }
       peakVelY = 0;
-    } else {
-      D.foldOv.classList.remove('active');
-    }
+    } else D.foldOv.classList.remove('active');
   };
-
-
-  D.gestZone.addEventListener('pointerup', finishGesture); D.gestZone.addEventListener('pointercancel', () => { drag = false; });
+  D.gestZone.addEventListener('pointerup', finishGesture);
+  D.gestZone.addEventListener('pointercancel', () => { drag = false; });
   $('navBack').onclick = $('navHome').onclick = (e) => { e.stopPropagation(); if (HF.activeWin) HF.closeWin(0); else D.foldOv.classList.remove('active'); };
-  $('navButtons').onclick = (e) => e.stopPropagation(); D.gestZone.onclick = (e) => e.stopPropagation();
+  $('navButtons').onclick = (e) => e.stopPropagation();
+  D.gestZone.onclick = (e) => e.stopPropagation();
   D.foldOv.onclick = (e) => { if (e.target === D.foldOv && !HF.activeWin) D.foldOv.classList.remove('active'); };
   D.phone.classList.add('is-locked');
 
-  // Единый объект часов: расчёт перетекания между экраном блокировки и виджетом
   function getClockToWidgetDelta(wEl) {
     const prevT = D.clockBox.style.transition;
     D.clockBox.style.transition = 'none'; D.clockBox.style.transform = 'none'; D.clockBox.classList.remove('unlocked', 'in-aod');

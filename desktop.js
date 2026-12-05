@@ -2,7 +2,10 @@
   const HF = window.HF;
   const { mk, $, APPS, st, LANG } = HF;
   HF.t = () => LANG[st.lang] || LANG.ru;
-  HF.appName = (k) => HF.t().apps[k] || k;
+  HF.appName = (k) => {
+    const custom = (st.customApps || []).find(x => x.id === k);
+    return custom ? custom.name : (HF.t().apps[k] || k);
+  };
 
   HF.dom = {
     phone: $('phone'), viewport: $('desktopViewport'), track: $('desktopTrack'), dots: $('pageDots'),
@@ -16,6 +19,15 @@
   let resizeKey = null, ptrDrag = null;
 
   HF.renderAppIcon = (el, key, isCover) => {
+    const custom = (st.customApps || []).find(x => x.id === key);
+    if (custom) {
+      el.innerHTML = ''; el.style.color = '#ffffff';
+      el.style.background = custom.color || 'linear-gradient(135deg,#6366f1,#a855f7)';
+      const badge = mk('span', '', custom.iconText || custom.name.slice(0, 2).toUpperCase());
+      badge.style.fontWeight = '900'; badge.style.fontSize = '18px';
+      el.appendChild(badge);
+      return;
+    }
     const a = APPS.get(key);
     el.innerHTML = ''; el.style.color = '#ffffff';
     if (st.iconPack === 'classic') { el.style.background = a.bg; el.innerHTML = a.icon; }
@@ -35,7 +47,6 @@
       el.style.width = sz; el.style.height = sz;
     }
   };
-
   function getWidgetCells(b, v) {
     return v ? [b + 1, b + 4, b + 5, b + 8, b + 9] : [b + 1, b + 2, b + 3, b + 4, b + 5, b + 6, b + 7];
   }
@@ -76,6 +87,7 @@
       pg.length = 28;
     });
   };
+
   HF.render = () => {
     if (HF.applyVisualPrefs) HF.applyVisualPrefs();
     HF.sanitizePages();
@@ -296,8 +308,7 @@
 
   HF.getExactRect = (tile) => {
     const box = tile.querySelector('.tile-box, .folder-box');
-    const linStart = Math.round(Math.max(0, st.frameRadius - st.bezelWidth) * 0.42) + 'px';
-const rad = st.budgetMode ? '0px' : getComputedStyle(box).borderRadius;
+    const rad = st.budgetMode ? '0px' : getComputedStyle(box).borderRadius;
     const pr = D.phone.getBoundingClientRect(), br = box.getBoundingClientRect();
     const parent = tile.closest('.desktop-viewport, .dock');
     let cx = (br.left - pr.left - D.phone.clientLeft) + br.width / 2, cy = (br.top - pr.top - D.phone.clientTop) + br.height / 2;
@@ -313,15 +324,45 @@ const rad = st.budgetMode ? '0px' : getComputedStyle(box).borderRadius;
     return { top: (cy - h / 2) + 'px', left: (cx - w / 2) + 'px', width: w + 'px', height: h + 'px', borderRadius: rad };
   };
 
-    HF.openApp = (k, tile, inFolder) => {
+  HF.freezeCurrentFrame = (el) => {
+    const br = el.getBoundingClientRect(), pr = D.phone.getBoundingClientRect(), cs = getComputedStyle(el);
+    el.style.setProperty('transition', 'none', 'important');
+    el.style.top = (br.top - pr.top - D.phone.clientTop) + 'px';
+    el.style.left = (br.left - pr.left - D.phone.clientLeft) + 'px';
+    el.style.width = br.width + 'px';
+    el.style.height = br.height + 'px';
+    el.style.borderRadius = st.budgetMode ? '0px' : cs.borderRadius;
+    el.style.transform = 'none';
+    void el.offsetWidth;
+    el.style.removeProperty('transition');
+  };
+
+  HF.openApp = (k, tile, inFolder) => {
     const isGestMode = D.gestZone.style.display !== 'none';
     if (st.budgetMode) {
       const busy = D.winLayer.querySelector('.win-instance');
       if (busy && busy !== tile._winEl) return;
     } else if (!st.enhAnim) {
-      D.winLayer.querySelectorAll('.win-instance').forEach(w => { if (w !== tile._winEl) w.remove(); });
-      document.querySelectorAll('.app-tile.hidden-tile').forEach(tEl => { if (tEl !== tile) { clearTimeout(tEl._closeTimer); tEl.classList.remove('hidden-tile'); tEl._winEl = null; } });
-      if (HF.activeWin && HF.activeWin.tile !== tile) HF.activeWin = null;
+      const cutWindow = (w) => {
+        if (!w || w === tile._winEl || w.dataset.cut) return;
+        w.dataset.cut = '1';
+        setTimeout(() => {
+          w.remove();
+          document.querySelectorAll('.app-tile.hidden-tile').forEach(tEl => {
+            if (tEl !== tile && tEl._winEl === w) {
+              clearTimeout(tEl._closeTimer);
+              tEl.classList.remove('hidden-tile');
+              tEl._winEl = null;
+            }
+          });
+        }, 40);
+      };
+      if (HF.activeWin && HF.activeWin.tile !== tile) {
+        const oldWin = HF.activeWin.el;
+        HF.closeWin(0);
+        cutWindow(oldWin);
+      }
+      D.winLayer.querySelectorAll('.win-instance.closing').forEach(cutWindow);
     } else if (HF.activeWin && HF.activeWin.tile !== tile) {
       HF.closeWin(0);
     }
@@ -331,7 +372,7 @@ const rad = st.budgetMode ? '0px' : getComputedStyle(box).borderRadius;
     if (!budgetGest && !fromIsland) tile.classList.add('hidden-tile');
     let win = tile._winEl;
     if (win) {
-      clearTimeout(tile._closeTimer); clearTimeout(tile._liftTimer); HF.freezeCurrentFrame(win); win.style.zIndex = '32'; win.style.opacity = '1';
+      clearTimeout(tile._closeTimer); HF.freezeCurrentFrame(win); win.style.zIndex = '32'; win.style.opacity = '1';
     } else {
       win = mk('div', 'win-instance');
       let startBox;
@@ -350,25 +391,13 @@ const rad = st.budgetMode ? '0px' : getComputedStyle(box).borderRadius;
       void win.offsetWidth;
       if (k === 'settings' && HF.initSettings) HF.initSettings(win);
     }
-    win.classList.remove('closing', 'has-arc');
+    win.classList.remove('closing');
     Object.assign(win.style, { transition: '', top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: HF.getScreenRadius(), transform: 'none', opacity: '1' });
     win.querySelector('.win-morph-cover').style.opacity = '0';
     if (HF.blurLayer) { HF.blurLayer.style.opacity = ''; if (st.enhTex && !st.budgetMode) HF.blurLayer.classList.add('active'); else HF.blurLayer.classList.remove('active'); }
     if (!inFolder && !budgetGest) { D.viewport.classList.add('scaled-back'); D.dock.classList.add('scaled-back'); D.wall.classList.add('scaled'); }
     if (HF.setContrast) HF.setContrast(true);
     HF.activeWin = { el: win, tile, appKey: k, rect, inFolder, budgetGest };
-  };
-  HF.freezeCurrentFrame = (el) => {
-    const br = el.getBoundingClientRect(), pr = D.phone.getBoundingClientRect(), cs = getComputedStyle(el);
-    el.style.setProperty('transition', 'none', 'important');
-    el.style.top = (br.top - pr.top - D.phone.clientTop) + 'px';
-    el.style.left = (br.left - pr.left - D.phone.clientLeft) + 'px';
-    el.style.width = br.width + 'px';
-    el.style.height = br.height + 'px';
-el.style.borderRadius = st.budgetMode ? '0px' : cs.borderRadius;
-    el.style.transform = 'none';
-    void el.offsetWidth;
-    el.style.removeProperty('transition');
   };
 
   HF.closeWin = (flickVel = 0) => {
@@ -401,7 +430,7 @@ el.style.borderRadius = st.budgetMode ? '0px' : cs.borderRadius;
       ? { top: '100%', left: '0px', width: '100%', height: '100%', borderRadius: '0px' }
       : { top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: realIconRad };
 
-    if (!budgetGest && flickVel > 3.10) {
+    if (!budgetGest && flickVel > 0.5) {
       const curTop = parseFloat(el.style.top) || 0, endTop = parseFloat(rect.top);
       const throwUp = Math.min(42, Math.max(18, Math.round(flickVel * 22)));
       const dist = Math.max(160, Math.abs(endTop - curTop));

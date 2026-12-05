@@ -1198,6 +1198,51 @@ body.liquid-glass .cc-slider-box {
 .win-instance.closing.has-arc {
   animation: winArc calc(0.58s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
+/* Моментальная заглушка иконки при закрытии окна */
+.win-instance.closing .win-morph-cover {
+  transition: opacity calc(0.2s * var(--anim-speed)) ease-out calc(0.03s * var(--anim-speed)) !important;
+}
+
+/* Прокачанный цветной UI Маркета (App Store Style) */
+.hf-store-hero {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
+  border-radius: 22px; padding: 16px 18px; color: #fff; margin-bottom: 14px;
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.35); position: relative; overflow: hidden;
+}
+.hf-store-hero::after {
+  content: ""; position: absolute; right: -18px; top: -18px; width: 96px; height: 96px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.16); pointer-events: none;
+}
+.hf-store-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+  background: var(--card-win); border-radius: 16px; margin-bottom: 14px; position: relative;
+}
+.hf-store-tab {
+  border: none; background: transparent; color: inherit; padding: 9px 10px;
+  border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hf-store-tab.active {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.38);
+}
+.hf-store-card {
+  background: var(--card-win); padding: 12px 14px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid rgba(128, 128, 128, 0.12); transition: transform 0.2s ease;
+}
+.hf-store-card:active { transform: scale(0.98); }
+.hf-store-btn {
+  flex: none !important; width: auto !important; min-width: 86px;
+  padding: 7px 14px; border: none; border-radius: 99px; font-weight: 800; font-size: 12px;
+  cursor: pointer; transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hf-store-btn.get {
+  background: linear-gradient(135deg, #2563eb, #6366f1); color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+}
+.hf-store-btn.done { background: rgba(128, 128, 128, 0.18); color: inherit; }
+.hf-store-btn.del { background: rgba(239, 68, 68, 0.18); color: #ef4444; }
 
 
 

@@ -14,13 +14,14 @@ window.HF = {
         weather: 'Погода', files: 'Файлы', maps: 'Карты', store: 'Маркет',
         games: 'Игры', video: 'Видео', wallet: 'Кошелёк', compass: 'Компас',
         phone: 'Телефон', messages: 'Сообщения', browser: 'Браузер',
-        calc: 'Калькулятор', music: 'Музыка', clock: 'Часы'
+        calc: 'Калькулятор', music: 'Музыка', clock: 'Часы',
+        google: 'Google', youtube: 'YouTube', tiktok: 'TikTok', telegram: 'Telegram'
       },
-      folderTools: 'Инструменты', folderNew: 'Папка', dateStr: 'Воскресенье, 29 ноября',
+      folderTools: 'Инструменты', folderNew: 'Папка', dateStr: 'Суббота, 5 декабря',
       notePh: 'Новая заметка...', appWorks: 'Модуль активен.',
       hfAcc: 'HFOS Account', hfAccSub: 'Облачная синхронизация • Активен',
       sAbout: 'О телефоне', sDisp: 'Экран и яркость', sWall: 'Обои', sTheme: 'Оформление',
-      sPass: 'Пароль и отпечаток', sUtils: 'Утилиты', sLang: 'Язык / Language',
+      sPass: 'Пароль и отпечаток', sUtils: 'Утилиты', sLang: 'Язык / Language / 语言',
       subIcons: 'Иконки и форма', subIconsSub: 'Пак, размер, перекрас',
       subLock: 'AOD и блокировка', subLockSub: 'Часы, палитра, Glow, AOD',
       subWidgets: 'Виджеты', subWidgetsSub: 'Часы 4×2 / 2×3 и стекло',
@@ -47,13 +48,30 @@ window.HF = {
       pinTitle: 'Пароль (PIN)', pinOff: 'Выключен', pinSet: 'Включить (1234)', pinPrompt: 'Введите PIN (1234)',
       budgetMode: 'Режим бюджетки', unlockAnim: 'Анимация разблокировки', uSlide: 'Шторка', uCasc: 'Волна', uZoom: 'Зум',
       enhAnim: 'Улучшенные анимации', enhTex: 'Улучшенные материалы (28px)',
-      animStyle: 'Стиль анимаций', dyn: 'Динамичный', lin: 'Линейный',
       animSpd: 'Скорость анимаций', fast: 'Быстро', std: 'Стандарт', slow: 'Медленно',
       nav: 'Навигация', gest: 'Жесты', btns3: '3 кнопки',
       uRadius: 'Скругление корпуса', uBezel: 'Толщина рамок', uBezelCol: 'Цвет рамок',
       langTitle: 'Язык системы', author: 'Автор проекта',
       restore: 'Восстановление', resetBtn: 'Сбросить рабочий стол и настройки',
-      on: 'Вкл.', off: 'Выкл.', reboot: 'Перезагрузка', powerOff: 'Выключение', cancel: 'Отмена'
+      on: 'Вкл.', off: 'Выкл.', reboot: 'Перезагрузка', powerOff: 'Выключение', cancel: 'Отмена',
+      tileMenuTitle: 'Размер плитки',
+      ui: {
+        enterNum: 'Введите номер', callBtn: 'Позвонить', calling: 'Вызов',
+        searchPh: 'Поиск или адрес сайта...', storage: 'Память устройства',
+        swStart: 'Старт', swPause: 'Пауза', swReset: 'Сброс',
+        musicToggle: 'Пауза / Играть', weatherCity: 'Славянск-на-Кубани • Ясно',
+        compassCal: 'Калибровать азимут', storeApps: 'Приложения', storeJson: '+ Загрузить JSON',
+        storeGet: 'Скачать', storeDone: 'Установлено', clientOk: 'Официальный клиент • Подключено',
+        jsonTitle: 'Установка своего JSON-приложения',
+        jsonDesc: 'Защита HyperFlux Sandbox Guard активна. Попытки доступа к root, системным флагам и хранилищу заблокированы.',
+        jsonErrSec: '⛔ Ошибка безопасности (Anti-Jailbreak): попытка доступа к системным флагам или root!',
+        jsonErrFmt: '❌ Ошибка чтения JSON-файла приложения.',
+        jsonOk: '✅ Приложение безопасно установлено в песочницу!',
+        sandboxBadge: '🛡 Песочница HyperFlux (Без Root-доступа)',
+        ccWifi: 'Wi-Fi', ccBt: 'Bluetooth', ccAero: 'Полёт', ccFlash: 'Фонарик',
+        ccNotif1: 'HyperFluxOS 1.6 Pro • Система защищена',
+        ccNotif2: 'Погода: Славянск-на-Кубани +6°'
+      }
     },
     en: {
       apps: {
@@ -61,13 +79,14 @@ window.HF = {
         weather: 'Weather', files: 'Files', maps: 'Maps', store: 'Store',
         games: 'Games', video: 'Video', wallet: 'Wallet', compass: 'Compass',
         phone: 'Phone', messages: 'Messages', browser: 'Browser',
-        calc: 'Calculator', music: 'Music', clock: 'Clock'
+        calc: 'Calculator', music: 'Music', clock: 'Clock',
+        google: 'Google', youtube: 'YouTube', tiktok: 'TikTok', telegram: 'Telegram'
       },
-      folderTools: 'Tools', folderNew: 'Folder', dateStr: 'Sunday, Nov 29',
+      folderTools: 'Tools', folderNew: 'Folder', dateStr: 'Saturday, Dec 5',
       notePh: 'New note...', appWorks: 'Module active.',
       hfAcc: 'HFOS Account', hfAccSub: 'Cloud Sync • Active',
       sAbout: 'About Phone', sDisp: 'Display & Brightness', sWall: 'Wallpapers', sTheme: 'Appearance',
-      sPass: 'Password & Fingerprint', sUtils: 'Utilities', sLang: 'Language / Язык',
+      sPass: 'Password & Fingerprint', sUtils: 'Utilities', sLang: 'Language / Язык / 语言',
       subIcons: 'Icons & Shape', subIconsSub: 'Pack, size, custom tint',
       subLock: 'AOD & Lock Screen', subLockSub: 'Clock, palette, Glow, AOD',
       subWidgets: 'Widgets', subWidgetsSub: 'Clock 4×2 / 2×3 & glass',
@@ -94,13 +113,91 @@ window.HF = {
       pinTitle: 'Passcode (PIN)', pinOff: 'Off', pinSet: 'Enable (1234)', pinPrompt: 'Enter PIN (1234)',
       budgetMode: 'Budget Device Mode', unlockAnim: 'Unlock Animation', uSlide: 'Slide', uCasc: 'Cascade', uZoom: 'Zoom',
       enhAnim: 'Enhanced Animations', enhTex: 'Enhanced Materials (28px)',
-      animStyle: 'Animation Style', dyn: 'Dynamic', lin: 'Linear',
       animSpd: 'Animation Speed', fast: 'Fast', std: 'Standard', slow: 'Slow',
       nav: 'Navigation', gest: 'Gestures', btns3: '3 Buttons',
       uRadius: 'Corner Radius', uBezel: 'Bezel Width', uBezelCol: 'Bezel Color',
       langTitle: 'System Language', author: 'Project Author',
       restore: 'System Reset', resetBtn: 'Reset Desktop & Settings',
-      on: 'On', off: 'Off', reboot: 'Reboot', powerOff: 'Power Off', cancel: 'Cancel'
+      on: 'On', off: 'Off', reboot: 'Reboot', powerOff: 'Power Off', cancel: 'Cancel',
+      tileMenuTitle: 'Tile size',
+      ui: {
+        enterNum: 'Enter number', callBtn: 'Call', calling: 'Calling',
+        searchPh: 'Search or enter URL...', storage: 'Device Storage',
+        swStart: 'Start', swPause: 'Pause', swReset: 'Reset',
+        musicToggle: 'Play / Pause', weatherCity: 'Slavyansk-on-Kuban • Clear',
+        compassCal: 'Calibrate Azimuth', storeApps: 'Apps', storeJson: '+ Load JSON',
+        storeGet: 'Get', storeDone: 'Installed', clientOk: 'Official Client • Connected',
+        jsonTitle: 'Install Custom JSON App',
+        jsonDesc: 'HyperFlux Sandbox Guard is active. Attempts to access root, system flags, or storage are blocked.',
+        jsonErrSec: '⛔ Security Error (Anti-Jailbreak): attempt to access system flags or root detected!',
+        jsonErrFmt: '❌ Invalid JSON app file format.',
+        jsonOk: '✅ App safely installed into sandbox!',
+        sandboxBadge: '🛡 HyperFlux Sandbox (No Root Access)',
+        ccWifi: 'Wi-Fi', ccBt: 'Bluetooth', ccAero: 'Airplane', ccFlash: 'Flashlight',
+      ccNotif1: 'HyperFluxOS 1.6 Pro — System Active',
+      ccNotif2: 'Dynamic Island & Sandbox Ready'
+      }
+    },
+    zh: {
+      apps: {
+        settings: '设置', notes: '备忘录', gallery: '相册', camera: '相机',
+        weather: '天气', files: '文件管理', maps: '地图', store: '应用商店',
+        games: '游戏中心', video: '视频', wallet: '钱包', compass: '指南针',
+        phone: '电话', messages: '信息', browser: '浏览器',
+        calc: '计算器', music: '音乐', clock: '时钟',
+        google: 'Google', youtube: 'YouTube', tiktok: '抖音国际版', telegram: 'Telegram'
+      },
+      folderTools: '实用工具', folderNew: '文件夹', dateStr: '11月29日 星期日',
+      notePh: '新建备忘录...', appWorks: '模块运行中。',
+      hfAcc: 'HFOS 账号', hfAccSub: '云同步 • 已激活',
+      sAbout: '关于手机', sDisp: '显示与亮度', sWall: '壁纸与个性化', sTheme: '外观与主题',
+      sPass: '密码与指纹', sUtils: '实用工具', sLang: '语言 / Language',
+      subIcons: '图标与形状', subIconsSub: '风格、大小、自定义色调',
+      subLock: '息屏与锁屏', subLockSub: '时钟位置、颜色、发光、AOD',
+      subWidgets: '桌面小组件', subWidgetsSub: '时钟 4×2 / 2×3 与毛玻璃',
+      subAnim: '动画与手势', subAnimSub: '流畅物理引擎、轻量模式',
+      subGlass: 'iOS 液态玻璃', subGlassSub: '边缘色散与折射效果',
+      devName: '设备名称', theme: '深色模式', light: '浅色', dark: '深色', bright: '屏幕亮度',
+      tabWall: '静态壁纸', tabSuper: '超级壁纸', tabFiles: '从相册选择',
+      catGeo: '3D 几何', catPrism: '液态棱镜', catNebula: '深空星云',
+      catWaves: '炫彩波浪', catRings: '量子光环',
+      catOrbit: '太阳系', catMono: '3D 纪念碑', catCrystal: '3D 水晶',
+      catColor: '纯色条纹', catEclipse: '日食光影', catAurora: '极光幻境',
+      pvAod: '息屏', pvLock: '锁屏', pvHome: '桌面', pvApply: '应用壁纸',
+      icStyle: '图标风格', icNew: 'HyperFlux 新版', icClassic: '经典', icDark: '深色', icTint: '自定义色调',
+      icColor: '色调颜色', icSize: '图标大小', icShape: '图标形状',
+      sq: '方形', rSq: '超椭圆', rnd: '圆形',
+      wClock: '时钟小组件', add: '添加', del: '移除',
+      toHor: '横向 (4×2)', toVer: '纵向 (2×3)', wGlass: '组件背景', wTrans: '透明', wBlur: '毛玻璃',
+      aodOn: '息屏显示 (AOD)', aodWall: 'AOD 显示壁纸', lPos: '时钟垂直位置', top: '顶部', mid: '居中', bot: '底部',
+      lView: '时钟排列', hor: '横向', ver: '纵向', cSize: '时钟大小',
+      cMode: '颜色模式', cOne: '单色', cTwo: '双色', cPickH: '小时', cPickM: '分钟',
+      cGlow: '霓虹发光 (Glow)', alignW: '水平对齐', left: '靠左', center: '居中', right: '靠右',
+      fontW: '字体粗细', thin: '细体', bold: '粗体',
+      fpAnim: '指纹动效', fpClean: '纯净', fpCyber: '赛博波纹', fpSolar: '烈日', fpQuant: '量子漩涡',
+      pinTitle: '锁屏密码 (PIN)', pinOff: '关闭', pinSet: '开启 (1234)', pinPrompt: '请输入密码 (1234)',
+      budgetMode: '轻量流畅模式', unlockAnim: '解锁动画', uSlide: '上滑', uCasc: '波浪', uZoom: '缩放',
+      enhAnim: '高级物理动画', enhTex: '高级模糊材质 (28px)',
+      animSpd: '动画速度', fast: '快速', std: '标准', slow: '慢速',
+      nav: '系统导航', gest: '手势导航', btns3: '经典三键',
+      uRadius: '机身圆角', uBezel: '边框宽度', uBezelCol: '边框颜色',
+      langTitle: '系统语言', author: '项目作者',
+      restore: '恢复出厂', resetBtn: '重置桌面与所有设置',
+      on: '开启', off: '关闭', reboot: '重启', powerOff: '关机', cancel: '取消',
+      storeApps: '应用推荐', storeAdd: '+ 导入 JSON', storeInst: '已安装', storeGet: '下载',
+      storeJsonTtl: '安装自定义 JSON 应用',
+      storeJsonDesc: '受 HyperFlux 沙盒保护。任何访问 root、系统标志或存储的尝试都将被拦截。',
+      storeGuardErr: '⛔ 安全拦截 (Anti-Jailbreak)：检测到越权修改系统参数！',
+      storeJsonOk: '✅ 应用已安全安装到沙盒！', storeJsonErr: '❌ JSON 文件格式错误。',
+      storeClientSub: '官方客户端 • 已连接',
+      phonePh: '输入号码', phoneCall: '呼叫', phoneCalling: '正在呼叫 ',
+      browserPh: '🔍 搜索或输入网址...', walletMem: '设备存储空间',
+      clockStart: '开始', clockPause: '暂停', clockReset: '重置',
+      musicToggle: '播放 / 暂停', weatherCity: '库班河畔斯拉维扬斯克 • 晴',
+      compassBtn: '校准方位角', sandboxBadge: '🛡 HyperFlux 安全沙盒 (无 Root 权限)',
+      ccWifi: 'Wi-Fi', ccBt: '蓝牙', ccAero: '飞行模式', ccFlash: '手电筒',
+      ccNotif1: 'HyperFluxOS 1.6 Pro — 系统已就绪',
+      ccNotif2: '灵动岛与安全沙盒运行正常'
     }
   },
   STRIPE_COLORS: [
@@ -118,6 +215,7 @@ window.HF = {
     { name: 'Розовый / Индиго', bg: 'linear-gradient(142deg,#fce7f3 44%,#6366f1 45%,#6366f1 50%,#fce7f3 51%,#fce7f3 54%,#4f46e5 55%,#4f46e5 58%,#fbcfe8 59%)', full: 'linear-gradient(180deg,#fce7f3 46%,#6366f1 46.2%,#6366f1 50%,#fce7f3 50.2%,#fce7f3 53%,#4f46e5 53.2%,#4f46e5 55.5%,#fbcfe8 55.7%)' }
   ]
 };
+
 (() => {
   const { s } = window.HF;
   window.HF.APPS = new Map([
@@ -138,7 +236,11 @@ window.HF = {
     ['browser', { bg: '#ffffff', darkCol: '#22d3ee', icon: s('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>') }],
     ['calc', { bg: 'linear-gradient(135deg,#64748b,#334155)', darkCol: '#34d399', icon: s('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>') }],
     ['music', { bg: 'linear-gradient(135deg,#f43f5e,#dc2626)', darkCol: '#c084fc', icon: s('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>') }],
-    ['clock', { bg: '#ffffff', darkCol: '#f87171', icon: s('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>') }]
+    ['clock', { bg: '#ffffff', darkCol: '#f87171', icon: s('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>') }],
+    ['google', { bg: '#ffffff', darkCol: '#38bdf8', icon: s('<circle cx="12" cy="12" r="9"/><path d="M12 12h9M12 8v8"/>') }],
+    ['youtube', { bg: 'linear-gradient(135deg,#ef4444,#b91c1c)', darkCol: '#f87171', icon: s('<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>') }],
+    ['tiktok', { bg: '#09090b', darkCol: '#22d3ee', icon: s('<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>') }],
+    ['telegram', { bg: 'linear-gradient(135deg,#38bdf8,#0284c7)', darkCol: '#38bdf8', icon: s('<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>') }]
   ]);
 
   const makePage = (list, startIdx = 0) => {
@@ -156,11 +258,11 @@ window.HF = {
   window.HF.st = {
     pages: [page1, makePage([{ type: 'app', key: 'games' }, { type: 'app', key: 'video' }, { type: 'app', key: 'wallet' }, { type: 'app', key: 'compass' }])],
     curPage: 0, dock: ['phone', 'messages', 'browser'], sizes: new Map(), speed: 1, dark: false, radius: '10px', pwr: 'on',
-    lockPos: 'pos-top', lockVert: false, lockSize: 68, widgetVert: false, widgetGlass: false,
-    animShape: 'dynamic', lang: 'ru', wallMode: 'static', enhAnim: true, enhTex: true, budgetMode: false,
+    lockPos: 'pos-top', lockAlign: 'center', lockVert: false, lockSize: 68, widgetVert: false, widgetGlass: false,
+    lang: 'ru', wallMode: 'static', enhAnim: true, enhTex: true, budgetMode: false,
     fpFx: 'fx-cyber', unlockFx: 'cascade', deviceName: 'Phone', iconPack: 'new', iconTint: '#3b82f6', iconScale: 1,
     clockGlow: false, clockTwoColor: true, aodEnabled: true, aodWallpaper: true, liquidGlass: false,
-    pinCode: '', frameRadius: 30, bezelWidth: 10, bezelColor: '#27272a'
+    pinCode: '', frameRadius: 30, bezelWidth: 10, bezelColor: '#27272a', customApps: []
   };
   window.HF.sw = { running: false, ms: 0, timer: null };
 })();
